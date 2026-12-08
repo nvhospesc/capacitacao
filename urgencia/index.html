@@ -118,13 +118,36 @@
     .tools input[type="search"]{flex:1; min-width:160px; background:var(--fundo)}
     .voltar-site{
       font-size:.86rem; font-weight:600; color:var(--azul); text-decoration:none;
-      padding:7px 13px; border:1px solid var(--azul); border-radius:10px; white-space:nowrap; margin-left:auto;
+      padding:7px 13px; border:1px solid var(--azul); border-radius:10px; white-space:nowrap;
     }
     .voltar-site:hover{background:var(--realce)}
+    .voltar-site.so-computador{margin-left:auto}
+    .voltar-site.so-celular{display:none}
+    @media (max-width:700px){
+      .voltar-site.so-computador{display:none}
+      .voltar-site.so-celular{display:inline-block}
+    }
     @media print{ .voltar-site{display:none !important} }
-    @media (max-width:600px){
-      .voltar-site{font-size:.78rem; padding:5px 10px}
-      .titulo-app h1{font-size:1.02rem}
+    /* ---- celular: topo compacto (logo ao lado do título, ferramentas em uma linha que rola) ---- */
+    @media (max-width:700px){
+      header{padding:6px 10px 0}
+      .topo{flex-wrap:nowrap; gap:10px; margin-bottom:6px}
+      .logo-box svg{width:96px; max-width:28vw}
+      .titulo-app{min-width:0}
+      .titulo-app h1, .titulo-app p{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+      .titulo-app h1{font-size:.86rem; line-height:1.3; font-weight:600}
+      .titulo-app p{font-size:.66rem; line-height:1.3; margin-top:1px}
+      .tools{
+        flex-wrap:nowrap; overflow-x:auto; gap:6px; margin-bottom:6px;
+        padding-bottom:4px; scrollbar-width:thin; -webkit-overflow-scrolling:touch;
+      }
+      .tools > *{flex:none}
+      .tools button, .tools input, .caixa, .voltar-site{font-size:.78rem; padding:5px 9px; border-radius:8px}
+      .tools button.faixa{width:32px; font-size:.9rem; padding:5px 0}
+      .valor-fonte{font-size:.74rem; min-width:38px}
+      .caixa input{width:15px; height:15px}
+      .tools input[type="search"]{flex:none; width:170px; min-width:0}
+      nav button{font-size:.82rem; padding:7px 11px}
     }
     .tools input[type="search"]::placeholder{color:var(--suave)}
 
@@ -638,7 +661,7 @@
       <h1>Enfermagem em Urgência e Emergência</h1>
       <p>NEP HOSPESC · Núcleo de Educação Permanente</p>
     </div>
-    <a class="voltar-site" href="../#/trilha/urgencia">← Educação Permanente</a>
+    <a class="voltar-site so-computador" href="../#/trilha/urgencia" aria-label="Voltar ao site Educação Permanente">← Educação Permanente</a>
   </div>
 
   <div class="tools">
@@ -665,6 +688,8 @@
     </label>
 
     <input id="busca" type="search" placeholder="Buscar no conteúdo…" aria-label="Buscar no conteúdo">
+
+    <a class="voltar-site so-celular" href="../#/trilha/urgencia" aria-label="Voltar ao site Educação Permanente">← Educação Permanente</a>
   </div>
 
   <nav id="tabs" role="tablist" aria-label="Abas de conteúdo"></nav>
