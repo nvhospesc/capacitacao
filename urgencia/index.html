@@ -71,6 +71,7 @@
       padding:14px 18px 0;
       border-bottom:3px solid var(--azul);
       position:sticky; top:0; z-index:30;
+      transition:transform .25s ease; will-change:transform;
       box-shadow:0 2px 10px rgba(11,37,69,.06);
     }
     .topo{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:12px}
@@ -121,6 +122,10 @@
     }
     .voltar-site:hover{background:var(--realce)}
     @media print{ .voltar-site{display:none !important} }
+    @media (max-width:600px){
+      .voltar-site{font-size:.78rem; padding:5px 10px}
+      .titulo-app h1{font-size:1.02rem}
+    }
     .tools input[type="search"]::placeholder{color:var(--suave)}
 
     .tools button:focus-visible,
@@ -2025,6 +2030,35 @@ Array.prototype.forEach.call(
   }
 );
 
+})();
+</script>
+<script>
+/* Topo ajustável: ao rolar para baixo recolhe logo e ferramentas e deixa só as abas;
+   ao rolar para cima (ou voltar ao início da página) mostra tudo de novo. */
+(function(){
+  var header = document.querySelector('header');
+  var nav = document.getElementById('tabs');
+  if (!header || !nav) return;
+  var ultimoY = window.pageYOffset || 0, recolhido = false;
+
+  function deslocamento(){
+    return Math.max(0, header.offsetHeight - nav.offsetHeight - 3);
+  }
+  function aplicar(r){
+    recolhido = r;
+    header.style.transform = r ? 'translateY(-' + deslocamento() + 'px)' : '';
+  }
+  window.addEventListener('scroll', function(){
+    var y = window.pageYOffset || 0;
+    if (y < 40) { if (recolhido) aplicar(false); }
+    else if (y > ultimoY + 6 && !recolhido && y > deslocamento()) aplicar(true);
+    else if (y < ultimoY - 6 && recolhido) aplicar(false);
+    ultimoY = y;
+  }, { passive: true });
+  window.addEventListener('resize', function(){ if (recolhido) aplicar(true); });
+  /* ao focar a busca ou outro controle do topo pelo teclado, mostra o topo inteiro */
+  header.addEventListener('focusin', function(){ if (recolhido) aplicar(false); });
+  window.addEventListener('beforeprint', function(){ aplicar(false); });
 })();
 </script>
 </body>
