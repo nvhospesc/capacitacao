@@ -127,6 +127,15 @@
     }).join('') + '</div>';
   }
 
+  /* ---------- simulador de urgência (app à parte, em urgencia/) ---------- */
+  function cardSimulador() {
+    return '<a class="card destaque-sim" href="urgencia/">' +
+      '<div class="ico" style="--cor:#D9480F">' + ico('siren') + '</div>' +
+      '<div class="txt"><strong>Urgência e Emergência: estudo e simulador clínico</strong>' +
+      '<small>Conteúdo AHA 2025, ATLS 11 e SSC 2026, com monitor e ventilador simulados.</small></div>' +
+      '<span class="seta">' + ico('arrow') + '</span></a>';
+  }
+
   /* ---------- páginas ---------- */
   function pInicio() {
     var cat = categoria();
@@ -138,6 +147,7 @@
       '<button class="hero-busca" data-acao="busca">' + ico('search') + '<span>Buscar um tema, POP ou procedimento…</span></button></section>' +
       '<section class="secao"><div class="secao-cab"><div><h2>Qual é a sua categoria?</h2><p class="sub">Mostramos primeiro os treinamentos obrigatórios para você.</p></div></div>' +
       chipsCategoria(cat, 'minha') + '</section>' +
+      '<section class="secao">' + cardSimulador() + '</section>' +
       (novos.length ? '<section class="secao"><div class="secao-cab"><h2>Novidades</h2></div><div class="lista">' +
         novos.map(function (t) { var tr = trilha(t.trilha); return itemTreino(t, tr && tr.cor); }).join('') + '</div></section>' : '') +
       '<section class="secao"><div class="secao-cab"><h2>Trilhas</h2><a href="#/trilhas">Ver todas ' + ico('arrow') + '</a></div><div class="grade">' +
@@ -155,6 +165,7 @@
       '<h1>' + esc(tr.titulo) + '</h1><p class="sub">' + esc(tr.descricao) + '</p>' +
       '<div class="prog" style="--cor:' + esc(tr.cor) + '"><i style="width:' + pr.pct + '%"></i></div>' +
       '<p class="sub" style="margin-top:6px;font-size:.85rem">' + pr.ok + ' de ' + pr.total + ' treinamentos disponíveis concluídos neste aparelho</p></div></div></div>' +
+      (id === 'urgencia' ? '<div style="margin-bottom:16px">' + cardSimulador() + '</div>' : '') +
       '<div class="lista">' + lst.map(function (t) { return itemTreino(t, tr.cor); }).join('') + '</div>';
   }
   function pMinha() {

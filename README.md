@@ -33,3 +33,13 @@ A página Biblioteca mostra a pasta do Drive **PROTOCOLOS E ROTINAS** (ID em `co
 - Um treinamento: `.../capacitacao/#/t/IRAS-01`
 - Trilha de uma categoria: `.../capacitacao/#/minha/Técnico(a) de enfermagem`
 - Biblioteca: `.../capacitacao/#/biblioteca`
+
+## Urgência e Emergência (pasta `urgencia/`)
+
+Material de estudo e simulador clínico do NEP, que antes ficava só no Google Apps Script. Endereço: `.../capacitacao/urgencia/`. O site principal mostra um atalho no início e na trilha Urgência e emergência.
+
+- `urgencia/apps-script/`: os arquivos originais do Apps Script (`Code.gs`, `Conteudo1.gs`, `Conteudo2.gs`, `Conteudo3.gs`, `Simulador.gs` e `index.html`). É aqui que o conteúdo é editado.
+- `urgencia/dados.json`: o conteúdo pronto que a página lê no GitHub Pages. **Não edite à mão**: ele é gerado a partir dos `.gs`.
+- `urgencia/index.html`: a página. Funciona no GitHub Pages (lê `dados.json`) e também colada no Apps Script (usa `getConteudo()`).
+
+Para atualizar o conteúdo: edite o `.gs` em `urgencia/apps-script/`, rode `node urgencia/gerar-dados.js` e envie o `dados.json` novo. O script avisa se algum arquivo `.gs` estiver faltando.

@@ -1,5 +1,5 @@
 /* Modo offline: guarda o site e o último conteúdo carregado neste aparelho */
-const VERSAO = 'nep-v2';
+const VERSAO = 'nep-v3';
 const ESTATICOS = ['./', 'index.html', 'config.js', 'assets/style.css', 'assets/app.js', 'assets/logo-hospesc.png', 'assets/favicon.png', 'dados/conteudo.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ESTATICOS)).then(() => self.skipWaiting()));

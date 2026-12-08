@@ -1,0 +1,1366 @@
+{
+ "atualizadoEm": "2026-12-04",
+ "atualizadoPor": "NEP HOSPESC",
+ "marca": {
+  "instituicao": "HOSPESC",
+  "nomeCompleto": "Hospital dos Pescadores",
+  "setor": "NEP · Núcleo de Educação Permanente",
+  "titulo": "Enfermagem em Urgência e Emergência",
+  "subtitulo": "Material didático do NEP HOSPESC · pós-graduação",
+  "aviso": "Conteúdo educacional do Núcleo de Educação Permanente do Hospital dos Pescadores. Não substitui protocolos institucionais nem julgamento clínico.",
+  "cores": {
+   "azul": "#004a9d",
+   "azulClaro": "#00a2e8",
+   "vermelho": "#d02026",
+   "vermelhoEscuro": "#b31920",
+   "branco": "#ffffff",
+   "creme": "#fdfaf4",
+   "telaMonitor": "#0a1220",
+   "tracoEcg": "#3ddc84",
+   "tracoPletismo": "#00a2e8",
+   "tracoCapno": "#ffb020"
+  }
+ },
+ "abas": [
+  {
+   "id": "cardiologia",
+   "titulo": "Cardiologia",
+   "icone": "❤️",
+   "atualizado": "2025/2026",
+   "temas": [
+    {
+     "titulo": "Parada cardiorrespiratória — AHA 2025",
+     "mudou": [
+      "AHA 2025 (Circulation, out/2025) é a primeira revisão completa desde 2020.",
+      "Em ritmo chocável (FV/TVSP), agora é razoável administrar adrenalina APÓS as tentativas iniciais de desfibrilação falharem — prioriza-se a desfibrilação precoce.",
+      "Em ritmo não chocável (assistolia/AESP), adrenalina o mais cedo possível, sem mudança.",
+      "Troca de vetor e desfibrilação sequencial dupla NÃO são recomendadas de rotina em FV refratária.",
+      "Vasopressina não traz vantagem sobre adrenalina isolada.",
+      "Cálcio, bicarbonato e magnésio não são recomendados de rotina na parada, exceto causas reversíveis específicas.",
+      "RCP mecânica de rotina desencorajada; considerar apenas se RCP manual for insegura ou impraticável.",
+      "Head-up CPR não recomendada fora de pesquisa."
+     ],
+     "itens": [
+      "Compressões: 100-120/min, 5-6 cm de profundidade, retorno completo do tórax, interrupções < 10 s, revezamento a cada 2 min.",
+      "Relação 30:2 sem via aérea avançada; com via aérea avançada, compressões contínuas e 1 ventilação a cada 6 s.",
+      "Desfibrilação: choque único com retomada imediata da RCP. Bifásico 120-200 J conforme fabricante; monofásico 360 J.",
+      "Adrenalina 1 mg IV/IO a cada 3-5 min. Dose alta não é recomendada.",
+      "Amiodarona 300 mg IV após o terceiro choque, segunda dose 150 mg. Alternativa: lidocaína 1-1,5 mg/kg. Indicadas em FV/TVSP refratária a choques.",
+      "Acesso vascular: IV preferencial; IO se IV falhar ou atrasar.",
+      "Causas reversíveis (5H e 5T): hipovolemia, hipóxia, hidrogênio, hipo/hipercalemia, hipotermia; trombose coronariana, trombose pulmonar, tamponamento, tórax hipertensivo, toxinas.",
+      "Cuidados pós-parada: PAM ≥ 65 mmHg, SatO2 94-98%, PaCO2 35-45 mmHg, controle de temperatura 32-37,5 °C por pelo menos 36 h em quem não obedece comandos, EEG para investigar convulsão, não prognosticar apenas por mioclonias.",
+      "Situações especiais: gestante — cesariana de reanimação com meta de parto em até 5 min; hipotermia profunda (< 28 °C) — considerar ECLS; intoxicação por opioide — naloxona sem atrasar RCP e adrenalina."
+     ],
+     "refs": "AHA 2025 Guidelines for CPR and ECC (Circulation, out/2025); Diretriz SBC de RCP 2019"
+    },
+    {
+     "titulo": "Síndrome coronariana aguda — IAM com supra de ST",
+     "itens": [
+      "ECG em até 10 minutos da chegada. Supra de ST ≥ 1 mm em duas derivações contíguas (≥ 2 mm em V2-V3 para homens ≥ 40 anos; ≥ 2,5 mm para homens < 40 anos; ≥ 1,5 mm para mulheres).",
+      "Tempos-alvo: porta-balão ≤ 90 min; porta-agulha ≤ 30 min quando a transferência ultrapassa 120 min.",
+      "Enfermagem: monitorização contínua, dois acessos calibrosos, O2 apenas se SatO2 < 90%, AAS 150-300 mg mastigável, dupla antiagregação (clopidogrel 300-600 mg ou ticagrelor 180 mg), troponina seriada.",
+      "Não administrar nitrato em suspeita de IAM de ventrículo direito (V3R-V4R), uso de sildenafila nas últimas 24 h ou PAS < 90 mmHg.",
+      "Divergência: SBC 2021 prioriza angioplastia primária. ESC 2023 admite trombólise até 12 h sem acesso a hemodinâmica em tempo hábil."
+     ],
+     "refs": "Diretriz SBC de SCA 2021; ESC ACS 2023; AHA/ACC 2025"
+    },
+    {
+     "titulo": "Arritmias — taquiarritmias",
+     "mudou": [
+      "AHA 2025: cardioversão de FA/flutter com resposta rápida usa 200 J, evitando choques de baixa energia e cardioversão dupla.",
+      "Taquicardia de complexo largo instável: cardioversão sincronizada. Estável: manobras vagais e terapia farmacológica.",
+      "TV polimórfica é sempre tratada como instável e chocada sem atraso."
+     ],
+     "itens": [
+      "Taquicardia com pulso e instabilidade (hipotensão, dor torácica, alteração de consciência, ICC, choque): cardioversão sincronizada imediata.",
+      "Energias: FA 120-200 J bifásico (AHA 2025 indica 200 J); flutter 50-100 J; TSV 50-100 J; TV com pulso 100 J. Sedação consciente se acordado.",
+      "TSV estável: manobras vagais e adenosina 6 mg IV em bolus rápido (segunda dose 12 mg).",
+      "FA de resposta rápida: controle de frequência com betabloqueador ou diltiazem.",
+      "TV monomórfica estável: amiodarona 150 mg IV em 10 min, seguida de 1 mg/min por 6 h."
+     ],
+     "refs": "AHA 2025; Diretriz SBC de RCP 2019; ESC 2022"
+    },
+    {
+     "titulo": "Bradiarritmias e bloqueios",
+     "mudou": [
+      "AHA 2025: marca-passo transvenoso é razoável quando a bradicardia persiste apesar de marcapasso transcutâneo e terapia medicamentosa, com consulta a especialista."
+     ],
+     "itens": [
+      "Bradicardia com instabilidade: atropina 1 mg IV a cada 3-5 min, máximo 3 mg.",
+      "Se refratária: marca-passo transcutâneo e dopamina ou adrenalina em infusão.",
+      "Bloqueio atrioventricular total: marca-passo transcutâneo como ponte, independente da resposta à atropina.",
+      "Enfermagem: monitorização contínua, acesso venoso, material de marcapasso pronto, avaliação de sinais de baixo débito."
+     ],
+     "refs": "AHA 2025; Diretriz SBC de RCP 2019"
+    },
+    {
+     "titulo": "Insuficiência cardíaca descompensada e edema agudo de pulmão",
+     "itens": [
+      "Apresentação: dispneia, ortopneia, crepitações bibasais, turgência jugular, edema periférico, ganho de peso recente.",
+      "Conduta: Fowler, oxigenoterapia, VNI no edema agudo hipertensivo, furosemida IV, vasodilatador se PA permitir, monitorização de diurese.",
+      "Enfermagem: balanço hídrico rigoroso, pesagem diária, controle de infusão, avaliação de resposta.",
+      "Perfis hemodinâmicos: quente-seco, quente-úmido, frio-seco, frio-úmido — definem uso de inotrópicos."
+     ],
+     "refs": "Diretriz SBC de IC 2018 (atualização 2023); ESC HF 2021"
+    },
+    {
+     "titulo": "Emergência hipertensiva",
+     "itens": [
+      "Definição: PA elevada com lesão aguda de órgão-alvo (encefalopatia, SCA, EAP, dissecção de aorta, LRA, retinopatia III/IV).",
+      "Redução de até 25% na primeira hora, depois queda gradual em 24-48 h. Exceção: dissecção de aorta — PAS < 120 mmHg e FC < 60 bpm.",
+      "Drogas: nitroprussiato, nitroglicerina, esmolol, labetalol, hidralazina. Nunca nifedipino sublingual.",
+      "Enfermagem: PA em membro contralateral ao acesso, monitorização invasiva quando disponível, vigilância de hipoperfusão."
+     ],
+     "refs": "Diretriz SBC de Hipertensão Arterial 2020; ESC 2023"
+    }
+   ]
+  },
+  {
+   "id": "neurologia",
+   "titulo": "Neurologia",
+   "icone": "🧠",
+   "atualizado": "2025/2026",
+   "temas": [
+    {
+     "titulo": "AVC isquêmico agudo — \"tempo é cérebro\"",
+     "itens": [
+      "Reconhecimento: déficit focal súbito (hemiparesia, disartria, afasia, desvio de rima, amaurose, ataxia). Escala FAST ou Cincinnati na triagem.",
+      "Fluxo: código AVC, TC de crânio sem contraste em 20-25 min, NIHSS na admissão, glicemia capilar para excluir hipoglicemia.",
+      "Trombólise: alteplase 0,9 mg/kg (máx 90 mg), 10% em bolus e restante em 60 min, ou tenecteplase 0,25 mg/kg em bolus único. Janela até 4,5 h.",
+      "Trombectomia: até 6 h para oclusão de grande vaso; até 24 h em casos selecionados por imagem (DAWN e DEFUSE-3).",
+      "Pós-trombólise: PA < 180/105 mmHg por 24 h, avaliação neurológica a cada 15 min na primeira hora, não puncionar artéria nem passar sonda vesical por 24 h, vigiar sangramento.",
+      "Enfermagem: cabeceira 0-30°, jejum até avaliação de deglutição, controle de temperatura e glicemia, prevenção de broncoaspiração.",
+      "Divergência: SBC/ABN 2022 e AHA/ASA mantêm 4,5 h como janela padrão. ESO 2021 admite trombólise até 9 h com seleção por imagem de perfusão."
+     ],
+     "refs": "Diretriz SBC/ABN de AVC 2022; AHA/ASA 2019 (atualização 2023); ESO 2021"
+    },
+    {
+     "titulo": "AVC hemorrágico",
+     "itens": [
+      "Suspeita: cefaleia súbita intensa, vômitos, rebaixamento, déficit focal, crise convulsiva.",
+      "Conduta: controle de PA (alvo PAS 130-140 mmHg), reversão de anticoagulação, avaliação neurocirúrgica, cabeceira 30°.",
+      "Enfermagem: vigilância da tríade de Cushing (hipertensão, bradicardia, respiração irregular), evitar manobras que elevem a pressão intratorácica.",
+      "Escalas de Fisher e Hunt-Hess estratificam hemorragia subaracnóidea."
+     ],
+     "refs": "Diretriz SBC/ABN de AVC 2022; AHA/ASA 2022"
+    },
+    {
+     "titulo": "Crise convulsiva e estado de mal epiléptico",
+     "itens": [
+      "Estado de mal: crise > 5 min ou duas ou mais crises sem recuperação completa entre elas.",
+      "Primeira linha: benzodiazepínico. Midazolam 10 mg IM (ou 5 mg IV), diazepam 10 mg IV ou lorazepam 4 mg IV. Pode repetir uma vez.",
+      "Segunda linha: fenitoína 20 mg/kg IV (máx 50 mg/min, com monitorização cardíaca), levetiracetam 60 mg/kg ou ácido valproico 40 mg/kg.",
+      "Refratário: intubação e infusão contínua de midazolam, propofol ou tiopental em UTI.",
+      "Enfermagem: proteger a cabeça, não introduzir objetos na boca, decúbito lateral após a crise, aspirar secreções, O2, glicemia, acesso venoso, cronometrar a duração.",
+      "Cuidado crítico: fenitoína nunca em soro glicosado (precipita) e exige acesso calibroso."
+     ],
+     "refs": "ILAE 2015; AMIB 2021"
+    },
+    {
+     "titulo": "Rebaixamento do nível de consciência e Glasgow",
+     "itens": [
+      "Glasgow: abertura ocular (1-4), resposta verbal (1-5), resposta motora (1-6). Total 3-15. Intubação geralmente com Glasgow ≤ 8.",
+      "Avaliação pupilar: tamanho, simetria e reatividade, sempre seriada.",
+      "Causas reversíveis imediatas: hipoglicemia, hipóxia, intoxicação, distúrbio eletrolítico, trauma, infecção do SNC.",
+      "Enfermagem: registro seriado de Glasgow e pupilas, proteção de via aérea, glicemia capilar, prevenção de lesão por pressão."
+     ],
+     "refs": "ATLS 11ª edição (2025); AMIB"
+    },
+    {
+     "titulo": "Hipertensão intracraniana",
+     "itens": [
+      "Sinais: cefaleia progressiva, vômitos em jato, papiledema, rebaixamento, anisocoria, tríade de Cushing.",
+      "Conduta: cabeceira 30°, normocapnia (PaCO2 35-40 mmHg), manitol 0,25-1 g/kg ou salina hipertônica, sedação e analgesia, evitar hipotensão.",
+      "Enfermagem: evitar compressão de jugulares, aspiração traqueal breve (< 10 s), controle de temperatura, evitar hiperglicemia e hiponatremia."
+     ],
+     "refs": "AMIB 2021; Neurocritical Care Society"
+    },
+    {
+     "titulo": "Trauma raquimedular",
+     "mudou": [
+      "ATLS 11ª edição (2025): restrição espinhal seletiva e imagem criteriosa, priorizando a via aérea sobre a coluna.",
+      "Se a tração mandibular falhar no trauma, a inclinação da cabeça com elevação do queixo é aceitável apesar da preocupação com a coluna cervical."
+     ],
+     "itens": [
+      "Imobilização cervical até exclusão de lesão por imagem, com alinhamento manual durante a passagem para a prancha.",
+      "Choque neurogênico: hipotensão com bradicardia e pele quente — volume e vasopressor, não apenas volume.",
+      "Enfermagem: avaliação de força e sensibilidade por dermátomos, vigilância de retenção urinária, prevenção de úlcera por pressão e trombose."
+     ],
+     "refs": "ATLS 11ª edição (ACS, 2025); ABRAMEDE"
+    }
+   ]
+  },
+  {
+   "id": "clinicas",
+   "titulo": "Emergências Clínicas",
+   "icone": "🫁",
+   "atualizado": "2025/2026",
+   "temas": [
+    {
+     "titulo": "Sepse e choque séptico — Surviving Sepsis 2026",
+     "mudou": [
+      "SSC 2026 (Crit Care Med, mar/2026): 129 recomendações, 46 novas.",
+      "Antibiótico imediatamente, idealmente em até 1 hora, em choque séptico possível, provável ou definido.",
+      "Sepse possível SEM choque: investigação rápida e tempo-limitada, com antibiótico em até 3 horas da suspeita se a preocupação com infecção persistir.",
+      "Sepse provável ou definida com hipotensão e tempo até avaliação hospitalar > 60 min: antibiótico ainda na ambulância ou aeronave.",
+      "Vasopressor pode ser iniciado por via PERIFÉRICA para restaurar a PAM, sem esperar acesso central.",
+      "Alvo de PAM em faixa (por exemplo, dentro de 5 mmHg de 65 mmHg), pois não é factível manter exatamente 65.",
+      "Beta-lactâmicos em infusão prolongada após dose de ataque, em vez de bolus.",
+      "Desescalada antimicrobiana recomendada quando houver diagnóstico microbiológico e antibiograma.",
+      "CONTEXTO: a ACEP anunciou em fevereiro de 2026 que NÃO endossa as diretrizes da SSC, citando risco de dano por fluidos e antibióticos agressivos em população ampla para cumprir prazos arbitrários, e divergência entre as versões adulta e pediátrica. É divergência em aberto, não consenso."
+     ],
+     "itens": [
+      "Definição (Sepsis-3): disfunção orgânica ameaçadora à vida por resposta desregulada à infecção. Choque séptico: vasopressor para PAM ≥ 65 mmHg com lactato > 2 mmol/L após reposição volêmica.",
+      "Triagem: qSOFA (FR ≥ 22, alteração de consciência, PAS ≤ 100). SOFA para confirmação hospitalar.",
+      "Fluido: bolus inicial de cristaloide IV, seguido de vasopressor se hipotensão persistir. A sugestão de pelo menos 30 mL/kg nas primeiras 3 h permanece, com reavaliação frequente para evitar dano por sub ou sobre-ressuscitação. Após o bolus inicial, individualizar guiando-se pela queda do lactato, não pela normalização.",
+      "Noradrenalina é primeira linha (recomendação forte, alta certeza contra dopamina). Adicionar vasopressina em doses crescentes de noradrenalina. Terlipressina: sugerido não usar. Em disfunção cardíaca concomitante, noradrenalina ou adrenalina.",
+      "Monitorização invasiva de PA indicada em choque com doses intermediárias a altas de vasopressor, doses escalonadas, múltiplos vasopressores, coletas arteriais frequentes ou medidas não invasivas inconsistentes.",
+      "Enfermagem: dois acessos calibrosos, reavaliação hemodinâmica frequente, controle de foco, diurese horária, vigilância de sobrecarga hídrica."
+     ],
+     "refs": "Surviving Sepsis Campaign 2026 (Crit Care Med, mar/2026); SSC 2021; ACEP 2026; AMIB"
+    },
+    {
+     "titulo": "Cetoacidose diabética e estado hiperglicêmico hiperosmolar",
+     "itens": [
+      "CAD: glicemia ≥ 250 mg/dL, pH < 7,3, bicarbonato < 18 mEq/L, cetonemia. EHH: glicemia ≥ 600 mg/dL, osmolaridade > 320 mOsm/kg, sem cetoacidose significativa.",
+      "Reposição volêmica: SF 0,9% 15-20 mL/kg na primeira hora, depois conforme hemodinâmica e sódio corrigido.",
+      "Insulina regular 0,1 U/kg/h em infusão contínua. Iniciar apenas após potássio > 3,3 mEq/L.",
+      "Potássio: repor se < 5,2 mEq/L. A insulina desloca potássio para o intracelular e pode causar arritmia grave.",
+      "Enfermagem: glicemia capilar horária, controle rigoroso de bomba de infusão, balanço hídrico, vigilância de consciência e de edema cerebral em crianças."
+     ],
+     "refs": "Diretriz SBD 2023; ADA 2024; AMIB"
+    },
+    {
+     "titulo": "Distúrbios hidroeletrolíticos graves",
+     "itens": [
+      "Hipercalemia: onda T apiculada, alargamento de QRS, onda sinusoidal. Conduta: gluconato de cálcio 10% 10-30 mL IV, glicose + insulina, beta-agonista, bicarbonato se acidose, diálise se refratário.",
+      "Hipocalemia: arritmias e fraqueza. Reposição IV máxima de 10-20 mEq/h em acesso calibroso com monitorização; nunca em bolus.",
+      "Hiponatremia grave: correção máxima de 8-10 mEq/L em 24 h para evitar desmielinização osmótica.",
+      "Hipernatremia: correção ≤ 10 mEq/L em 24 h, risco de edema cerebral."
+     ],
+     "refs": "AMIB; Diretrizes SBPC/ML"
+    },
+    {
+     "titulo": "Insuficiência respiratória e ventilação mecânica",
+     "itens": [
+      "Tipo I (hipoxêmica): PaO2 < 60 mmHg com PaCO2 normal ou baixo. Tipo II (hipercápnica): PaCO2 > 50 mmHg.",
+      "Suporte: cateter nasal, máscara com reservatório, VNI (CPAP/BiPAP) em DPOC exacerbado e edema agudo cardiogênico, intubação quando falha.",
+      "Ventilação protetora: volume corrente 6 mL/kg de peso predito, PEEP 5-10 cmH2O, FR 12-20 irpm, FiO2 para SatO2 92-96%, platô < 30 cmH2O.",
+      "Enfermagem: fixação e posicionamento do tubo, cuff 20-30 cmH2O, higiene brônquica, cabeceira 30-45°, avaliação diária de desmame, prevenção de pneumonia associada à ventilação."
+     ],
+     "refs": "AMIB 2021; ARDSNet; SBPT"
+    },
+    {
+     "titulo": "Asma e DPOC exacerbados",
+     "itens": [
+      "Asma grave: salbutamol 2,5-5 mg nebulizado em doses repetidas, ipratrópio, corticoide sistêmico (prednisona 40-60 mg ou metilprednisolona 40-125 mg IV), O2 para SatO2 93-95%, sulfato de magnésio 2 g IV em casos refratários.",
+      "DPOC exacerbado: broncodilatador, corticoide, antibiótico se escarro purulento, VNI precoce em acidose respiratória (pH 7,25-7,35), O2 com alvo de SatO2 88-92%.",
+      "Cuidado crítico: em DPOC, O2 em alto fluxo sem controle pode precipitar hipercapnia e narcose."
+     ],
+     "refs": "GINA 2024; GOLD 2024; SBPT"
+    },
+    {
+     "titulo": "Anafilaxia",
+     "itens": [
+      "Reconhecimento: início súbito após exposição, com comprometimento de via aérea, respiratório ou circulatório, geralmente com urticária e angioedema.",
+      "Primeira linha: adrenalina 0,01 mg/kg IM na face lateral da coxa, máximo 0,5 mg. Repetir a cada 5-15 min se necessário.",
+      "Adjuvantes: O2, cristaloide 20 mL/kg, anti-histamínico e corticoide — nunca substituem a adrenalina.",
+      "Enfermagem: interromper o agente, decúbito dorsal com pernas elevadas, monitorização, observação por 4-6 h pelo risco de reação bifásica."
+     ],
+     "refs": "WAO 2020; ASBAI"
+    },
+    {
+     "titulo": "Intoxicações exógenas",
+     "itens": [
+      "Abordagem: ABCDE, identificação do agente e do tempo de exposição, glicemia, ECG, avaliação de toxíndrome.",
+      "Antídotos: naloxona (opioides), flumazenil (benzodiazepínicos — contraindicado em uso crônico e intoxicação mista), N-acetilcisteína (paracetamol), glucagon (betabloqueador), bicarbonato (tricíclicos), azul de metileno (metahemoglobinemia).",
+      "Carvão ativado: até 1 h da ingestão, com via aérea protegida.",
+      "Enfermagem: não induzir vômito, preservar amostras e embalagens, notificar o Centro de Informação Toxicológica, monitorização cardíaca contínua."
+     ],
+     "refs": "MS; ABRACIT"
+    },
+    {
+     "titulo": "Queimaduras",
+     "itens": [
+      "Regra dos nove (adulto): cabeça 9%, cada membro superior 9%, cada membro inferior 18%, tronco anterior 18%, tronco posterior 18%, períneo 1%.",
+      "Parkland: 4 mL × peso (kg) × %SCQ de Ringer lactato em 24 h — metade nas primeiras 8 h a partir do momento da queimadura.",
+      "Via aérea: suspeitar de lesão inalatória em queimadura facial, rouquidão, fuligem em vias aéreas, queimadura em ambiente fechado.",
+      "Enfermagem: resfriamento com água corrente em temperatura ambiente (nunca gelo), cobertura com filme estéril, analgesia, prevenção de hipotermia, controle hídrico rigoroso."
+     ],
+     "refs": "ATLS 11ª edição (2025); Sociedade Brasileira de Queimaduras"
+    }
+   ]
+  }
+ ],
+ "questoes": [],
+ "casos": [],
+ "mapas": [],
+ "simulador": {
+  "minutosPorAcao": 1,
+  "referenciaVentilacao": [
+   "Volume corrente 6 mL/kg de peso predito",
+   "Pressão de platô abaixo de 30 cmH2O",
+   "PEEP inicial 5 cmH2O, titulada conforme oxigenação",
+   "FiO2 titulada para SpO2 entre 92% e 96%",
+   "Relação I:E inicial de 1:2",
+   "Cabeceira elevada a 30-45°, cuff entre 20 e 30 cmH2O"
+  ],
+  "alarmesVentilador": [
+   {
+    "parametro": "pressaoPico",
+    "limite": 40,
+    "tipo": "alta",
+    "texto": "PRESSÃO DE PICO ALTA"
+   },
+   {
+    "parametro": "pressaoPico",
+    "limite": 15,
+    "tipo": "baixa",
+    "texto": "PRESSÃO DE PICO BAIXA"
+   },
+   {
+    "parametro": "volumeCorrente",
+    "limite": 250,
+    "tipo": "baixa",
+    "texto": "VOLUME CORRENTE BAIXO"
+   },
+   {
+    "parametro": "fr",
+    "limite": 6,
+    "tipo": "baixa",
+    "texto": "APNEIA"
+   },
+   {
+    "parametro": "fio2",
+    "limite": 60,
+    "tipo": "alta",
+    "texto": "FiO2 ELEVADA PROLONGADA"
+   }
+  ],
+  "casos": [
+   {
+    "id": "caso1",
+    "titulo": "Caso 1 · Dor torácica",
+    "pesoPredito": 70,
+    "intubado": false,
+    "resumo": "Homem, 58 anos, hipertenso e tabagista. Dor precordial opressiva há 40 minutos, irradiada para mandíbula, com sudorese intensa.",
+    "sinaisIniciais": {
+     "fc": 98,
+     "pas": 150,
+     "pad": 95,
+     "spo2": 96,
+     "fr": 22,
+     "temp": 36.6,
+     "etco2": 36
+    },
+    "ritmoInicial": "sinusal",
+    "etapas": [
+     {
+      "pergunta": "Qual a primeira conduta de enfermagem?",
+      "condutas": [
+       {
+        "rotulo": "Realizar ECG em até 10 minutos e instalar monitorização contínua",
+        "correta": true,
+        "sinais": {
+         "fc": 96,
+         "pas": 148,
+         "pad": 92,
+         "spo2": 97,
+         "fr": 20,
+         "temp": 36.6,
+         "etco2": 37
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. O ECG define a conduta na síndrome coronariana aguda e deve ocorrer em até 10 minutos da chegada."
+       },
+       {
+        "rotulo": "Aguardar o resultado da troponina antes de realizar o ECG",
+        "correta": false,
+        "sinais": {
+         "fc": 112,
+         "pas": 158,
+         "pad": 98,
+         "spo2": 94,
+         "fr": 26,
+         "temp": 36.6,
+         "etco2": 34
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A troponina não define a necessidade de reperfusão imediata. Cada minuto de atraso aumenta a área de necrose."
+       },
+       {
+        "rotulo": "Administrar nitrato em dose plena sem avaliar parede inferior",
+        "correta": false,
+        "sinais": {
+         "fc": 118,
+         "pas": 86,
+         "pad": 50,
+         "spo2": 93,
+         "fr": 26,
+         "temp": 36.6,
+         "etco2": 33
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. No IAM de parede inferior com envolvimento do ventrículo direito, o nitrato derruba a pré-carga e causa hipotensão grave."
+       },
+       {
+        "rotulo": "Solicitar radiografia de tórax como exame prioritário",
+        "correta": false,
+        "sinais": {
+         "fc": 104,
+         "pas": 152,
+         "pad": 96,
+         "spo2": 95,
+         "fr": 24,
+         "temp": 36.6,
+         "etco2": 35
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A radiografia não é prioritária diante de dor típica com potencial alteração eletrocardiográfica."
+       }
+      ]
+     },
+     {
+      "pergunta": "O monitor mostra ondas caóticas, sem complexos identificáveis. Qual a conduta?",
+      "condutas": [
+       {
+        "rotulo": "Desfibrilação imediata e início de RCP de alta qualidade",
+        "correta": true,
+        "sinais": {
+         "fc": 78,
+         "pas": 104,
+         "pad": 62,
+         "spo2": 95,
+         "fr": 14,
+         "temp": 36.5,
+         "etco2": 32
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. FV exige desfibrilação imediata. A AHA 2025 prioriza o choque precoce sobre a adrenalina no ritmo chocável."
+       },
+       {
+        "rotulo": "Administrar adrenalina antes de desfibrilar",
+        "correta": false,
+        "sinais": {
+         "fc": 0,
+         "pas": 0,
+         "pad": 0,
+         "spo2": 80,
+         "fr": 0,
+         "temp": 36.4,
+         "etco2": 0
+        },
+        "ritmo": "fv",
+        "efeito": "piora",
+        "comentario": "Errado. A AHA 2025 orienta adrenalina após as tentativas iniciais de desfibrilação falharem. A droga não precede o choque."
+       },
+       {
+        "rotulo": "Iniciar compressões sem desfibrilar",
+        "correta": false,
+        "sinais": {
+         "fc": 0,
+         "pas": 0,
+         "pad": 0,
+         "spo2": 78,
+         "fr": 0,
+         "temp": 36.4,
+         "etco2": 0
+        },
+        "ritmo": "fv",
+        "efeito": "piora",
+        "comentario": "Errado. Compressão sem choque não reverte fibrilação ventricular."
+       },
+       {
+        "rotulo": "Realizar cardioversão sincronizada",
+        "correta": false,
+        "sinais": {
+         "fc": 0,
+         "pas": 0,
+         "pad": 0,
+         "spo2": 76,
+         "fr": 0,
+         "temp": 36.4,
+         "etco2": 0
+        },
+        "ritmo": "fv",
+        "efeito": "piora",
+        "comentario": "Errado. A FV não tem onda R para sincronizar. O modo sincronizado falha nesse ritmo."
+       }
+      ]
+     },
+     {
+      "pergunta": "Após o retorno da circulação espontânea, qual o cuidado pós-parada correto?",
+      "condutas": [
+       {
+        "rotulo": "Titular oxigênio para SatO2 94-98%, manter PAM ≥ 65 mmHg e temperatura 32-37,5 °C por ≥ 36 h",
+        "correta": true,
+        "sinais": {
+         "fc": 82,
+         "pas": 108,
+         "pad": 66,
+         "spo2": 96,
+         "fr": 16,
+         "temp": 36,
+         "etco2": 38
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. A AHA 2025 reforça a faixa de temperatura de 32 a 37,5 °C por pelo menos 36 horas em quem não obedece comandos."
+       },
+       {
+        "rotulo": "Manter FiO2 de 100% sem titular",
+        "correta": false,
+        "sinais": {
+         "fc": 88,
+         "pas": 112,
+         "pad": 70,
+         "spo2": 100,
+         "fr": 18,
+         "temp": 36,
+         "etco2": 42
+        },
+        "ritmo": "sinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A hiperóxia causa lesão por reperfusão. A saturação deve ser titulada."
+       },
+       {
+        "rotulo": "Hiperventilar com frequência de 24 irpm",
+        "correta": false,
+        "sinais": {
+         "fc": 90,
+         "pas": 106,
+         "pad": 64,
+         "spo2": 98,
+         "fr": 24,
+         "temp": 36,
+         "etco2": 22
+        },
+        "ritmo": "sinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A hiperventilação reduz o CO2, provoca vasoconstrição cerebral e reduz a perfusão do tecido lesado."
+       }
+      ]
+     }
+    ],
+    "desfecho": "Angioplastia primária realizada. Alta hospitalar em cinco dias com função ventricular preservada."
+   },
+   {
+    "id": "caso2",
+    "titulo": "Caso 2 · Sepse",
+    "pesoPredito": 72,
+    "intubado": false,
+    "resumo": "Homem, 66 anos, diabético. Febre de 39,2 °C, confusão mental, hipotensão e suspeita de infecção urinária. Lactato inicial de 4,8 mmol/L.",
+    "sinaisIniciais": {
+     "fc": 118,
+     "pas": 88,
+     "pad": 54,
+     "spo2": 94,
+     "fr": 26,
+     "temp": 39.2,
+     "etco2": 28
+    },
+    "ritmoInicial": "taquisinusal",
+    "etapas": [
+     {
+      "pergunta": "Segundo a SSC 2026, qual o prazo do antibiótico neste paciente?",
+      "condutas": [
+       {
+        "rotulo": "Imediatamente, idealmente em até 1 hora do reconhecimento",
+        "correta": true,
+        "sinais": {
+         "fc": 110,
+         "pas": 96,
+         "pad": 60,
+         "spo2": 95,
+         "fr": 24,
+         "temp": 38.8,
+         "etco2": 30
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. Em choque séptico possível, a SSC 2026 recomenda antibiótico imediatamente, idealmente em até 1 hora."
+       },
+       {
+        "rotulo": "Em até 3 horas, como na sepse sem choque",
+        "correta": false,
+        "sinais": {
+         "fc": 126,
+         "pas": 78,
+         "pad": 46,
+         "spo2": 92,
+         "fr": 30,
+         "temp": 39.4,
+         "etco2": 26
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. O prazo de 3 horas vale para sepse possível SEM choque. Este paciente tem hipotensão, ou seja, choque."
+       },
+       {
+        "rotulo": "Aguardar o resultado da cultura",
+        "correta": false,
+        "sinais": {
+         "fc": 124,
+         "pas": 82,
+         "pad": 48,
+         "spo2": 91,
+         "fr": 30,
+         "temp": 39,
+         "etco2": 25
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A cultura demora dias e não pode condicionar o início do antibiótico."
+       },
+       {
+        "rotulo": "Administrar apenas antitérmico e reavaliar em duas horas",
+        "correta": false,
+        "sinais": {
+         "fc": 120,
+         "pas": 84,
+         "pad": 50,
+         "spo2": 93,
+         "fr": 28,
+         "temp": 39.2,
+         "etco2": 27
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. Tratar a febre sem tratar a infecção permite progressão para choque refratário."
+       }
+      ]
+     },
+     {
+      "pergunta": "A hipotensão persiste após o bolus inicial de cristaloide. Qual a conduta?",
+      "condutas": [
+       {
+        "rotulo": "Iniciar noradrenalina, podendo ser por via periférica, com alvo de PAM em faixa ao redor de 65 mmHg",
+        "correta": true,
+        "sinais": {
+         "fc": 104,
+         "pas": 98,
+         "pad": 60,
+         "spo2": 96,
+         "fr": 22,
+         "temp": 38.2,
+         "etco2": 32
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. A SSC 2026 sugere iniciar vasopressor periférico para restaurar a PAM, sem atrasar até acesso central."
+       },
+       {
+        "rotulo": "Aguardar acesso venoso central antes de iniciar vasopressor",
+        "correta": false,
+        "sinais": {
+         "fc": 112,
+         "pas": 92,
+         "pad": 54,
+         "spo2": 89,
+         "fr": 30,
+         "temp": 38.2,
+         "etco2": 28
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A SSC 2026 mudou essa recomendação: não se deve atrasar o vasopressor esperando acesso central."
+       },
+       {
+        "rotulo": "Repetir bolus de cristaloide de forma indefinida",
+        "correta": false,
+        "sinais": {
+         "fc": 112,
+         "pas": 90,
+         "pad": 52,
+         "spo2": 87,
+         "fr": 32,
+         "temp": 38.2,
+         "etco2": 26
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. Reposição sem reavaliação gera sobrecarga hídrica, edema pulmonar e piora da oxigenação."
+       },
+       {
+        "rotulo": "Iniciar dopamina em dose alta",
+        "correta": false,
+        "sinais": {
+         "fc": 128,
+         "pas": 86,
+         "pad": 48,
+         "spo2": 93,
+         "fr": 28,
+         "temp": 38.4,
+         "etco2": 28
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A noradrenalina é primeira linha por recomendação forte, com alta certeza contra a dopamina."
+       }
+      ]
+     },
+     {
+      "pergunta": "Quais parâmetros confirmam melhora da perfusão?",
+      "condutas": [
+       {
+        "rotulo": "Queda do lactato, diurese acima de 0,5 mL/kg/h e melhora do tempo de enchimento capilar",
+        "correta": true,
+        "sinais": {
+         "fc": 98,
+         "pas": 104,
+         "pad": 64,
+         "spo2": 97,
+         "fr": 20,
+         "temp": 37.8,
+         "etco2": 34
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. A SSC 2026 orienta individualizar após o bolus inicial guiando-se pela queda do lactato, não pela normalização."
+       },
+       {
+        "rotulo": "Manter fluido até normalizar completamente o lactato",
+        "correta": false,
+        "sinais": {
+         "fc": 104,
+         "pas": 96,
+         "pad": 58,
+         "spo2": 93,
+         "fr": 24,
+         "temp": 38,
+         "etco2": 30
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A diretriz 2026 alerta explicitamente contra continuar fluidos até a normalização do lactato."
+       },
+       {
+        "rotulo": "Suspender o antibiótico diante da melhora clínica",
+        "correta": false,
+        "sinais": {
+         "fc": 106,
+         "pas": 96,
+         "pad": 58,
+         "spo2": 95,
+         "fr": 24,
+         "temp": 38.2,
+         "etco2": 30
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A suspensão precoce leva a recidiva e seleção de resistência."
+       }
+      ]
+     }
+    ],
+    "desfecho": "Antibiótico em 38 minutos, noradrenalina periférica precoce, desescalada após antibiograma e alta da UTI em seis dias."
+   },
+   {
+    "id": "caso3",
+    "titulo": "Caso 3 · Trauma com intubação",
+    "pesoPredito": 70,
+    "intubado": false,
+    "resumo": "Homem, 24 anos, colisão de motocicleta. Glasgow 7, hipotensão, taquicardia, dessaturação, ferida sangrante ativa em membro inferior e deformidade em fêmur.",
+    "sinaisIniciais": {
+     "fc": 132,
+     "pas": 82,
+     "pad": 50,
+     "spo2": 89,
+     "fr": 30,
+     "temp": 35.2,
+     "etco2": 30
+    },
+    "ritmoInicial": "taquisinusal",
+    "etapas": [
+     {
+      "pergunta": "Segundo a ATLS 11ª edição, qual a primeira prioridade?",
+      "condutas": [
+       {
+        "rotulo": "Controlar a hemorragia exsanguinante com compressão direta e torniquete se indicado",
+        "correta": true,
+        "sinais": {
+         "fc": 124,
+         "pas": 88,
+         "pad": 54,
+         "spo2": 94,
+         "fr": 28,
+         "temp": 35.4,
+         "etco2": 34
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. O \"x\" do xABCDE vem antes da via aérea: sangramento externo catastrófico mata mais rápido que a obstrução de via aérea."
+       },
+       {
+        "rotulo": "Intubar imediatamente, antes de controlar o sangramento",
+        "correta": false,
+        "sinais": {
+         "fc": 136,
+         "pas": 74,
+         "pad": 42,
+         "spo2": 86,
+         "fr": 34,
+         "temp": 35,
+         "etco2": 22
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. Sem controle do sangramento, a intubação não resolve a causa da instabilidade e o paciente continua perdendo volume."
+       },
+       {
+        "rotulo": "Aguardar tomografia antes de qualquer intervenção",
+        "correta": false,
+        "sinais": {
+         "fc": 138,
+         "pas": 72,
+         "pad": 40,
+         "spo2": 82,
+         "fr": 36,
+         "temp": 34.8,
+         "etco2": 18
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A hipóxia e a exsanguinação são fatais antes de qualquer exame de imagem."
+       },
+       {
+        "rotulo": "Realizar apenas imobilização de fêmur e observar",
+        "correta": false,
+        "sinais": {
+         "fc": 134,
+         "pas": 78,
+         "pad": 46,
+         "spo2": 87,
+         "fr": 32,
+         "temp": 35,
+         "etco2": 24
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A ferida sangrante ativa é a ameaça imediata e precisa de controle antes."
+       }
+      ]
+     },
+     {
+      "pergunta": "Sangramento controlado. Glasgow 7 e dessaturação. Qual o próximo passo?",
+      "condutas": [
+       {
+        "rotulo": "Intubação orotraqueal com estabilização cervical e ventilação assistida",
+        "correta": true,
+        "sinais": {
+         "fc": 124,
+         "pas": 88,
+         "pad": 54,
+         "spo2": 96,
+         "fr": 16,
+         "temp": 35.4,
+         "etco2": 36
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. Glasgow ≤ 8 indica proteção de via aérea. A ATLS 11 prioriza a via aérea sobre a coluna."
+       },
+       {
+        "rotulo": "Ofertar oxigênio por cateter nasal a 2 L/min",
+        "correta": false,
+        "sinais": {
+         "fc": 134,
+         "pas": 80,
+         "pad": 46,
+         "spo2": 86,
+         "fr": 32,
+         "temp": 35,
+         "etco2": 24
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. O cateter não trata hipoventilação por rebaixamento de consciência."
+       },
+       {
+        "rotulo": "Realizar sedação profunda sem garantir via aérea definitiva",
+        "correta": false,
+        "sinais": {
+         "fc": 138,
+         "pas": 76,
+         "pad": 42,
+         "spo2": 78,
+         "fr": 36,
+         "temp": 34.8,
+         "etco2": 18
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A sedação sem via aérea garantida precipita apneia e parada respiratória."
+       }
+      ]
+     },
+     {
+      "pergunta": "Ventilador ativado. Como conduzir a reanimação e a ventilação?",
+      "condutas": [
+       {
+        "rotulo": "Volume corrente 6 mL/kg de peso predito, PEEP 5, limitar cristaloide, sangue total e ácido tranexâmico",
+        "correta": true,
+        "sinais": {
+         "fc": 104,
+         "pas": 102,
+         "pad": 62,
+         "spo2": 96,
+         "fr": 16,
+         "temp": 36.4,
+         "etco2": 38
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. A ATLS 11 formalizou a reanimação com controle de danos: hipotensão permissiva, sangue total, limitação de cristaloide e ácido tranexâmico precoce."
+       },
+       {
+        "rotulo": "Volume corrente de 700 mL e grandes volumes de cristaloide",
+        "correta": false,
+        "sinais": {
+         "fc": 118,
+         "pas": 88,
+         "pad": 52,
+         "spo2": 90,
+         "fr": 22,
+         "temp": 34.8,
+         "etco2": 28
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. Volume alto causa barotrauma e volutrauma, e cristaloide em excesso dilui fatores de coagulação."
+       },
+       {
+        "rotulo": "Manter o paciente exposto para facilitar o exame completo",
+        "correta": false,
+        "sinais": {
+         "fc": 120,
+         "pas": 84,
+         "pad": 50,
+         "spo2": 90,
+         "fr": 24,
+         "temp": 34.2,
+         "etco2": 26
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A exposição prolongada agrava a hipotermia, um dos componentes da tríade letal."
+       }
+      ]
+     }
+    ],
+    "desfecho": "Hemorragia controlada no pré-hospitalar, intubação, laparotomia de controle de danos e transferência para a UTI."
+   },
+   {
+    "id": "caso4",
+    "titulo": "Caso 4 · Depressão respiratória",
+    "pesoPredito": 65,
+    "intubado": false,
+    "resumo": "Mulher, 45 anos, em pós-operatório recente, sonolenta, com frequência respiratória de 6 irpm, saturação de 82% e pupilas puntiformes após uso de opioide.",
+    "sinaisIniciais": {
+     "fc": 58,
+     "pas": 108,
+     "pad": 66,
+     "spo2": 82,
+     "fr": 6,
+     "temp": 36.2,
+     "etco2": 58
+    },
+    "ritmoInicial": "bradisinusal",
+    "etapas": [
+     {
+      "pergunta": "Qual a conduta imediata?",
+      "condutas": [
+       {
+        "rotulo": "Abrir via aérea e ventilar com bolsa-válvula-máscara",
+        "correta": true,
+        "sinais": {
+         "fc": 66,
+         "pas": 110,
+         "pad": 68,
+         "spo2": 94,
+         "fr": 10,
+         "temp": 36.2,
+         "etco2": 44
+        },
+        "ritmo": "bradisinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. A oxigenação precede qualquer fármaco. A ventilação com máscara reverte a hipóxia enquanto se prepara o antídoto."
+       },
+       {
+        "rotulo": "Aguardar gasometria arterial antes de intervir",
+        "correta": false,
+        "sinais": {
+         "fc": 52,
+         "pas": 104,
+         "pad": 62,
+         "spo2": 74,
+         "fr": 4,
+         "temp": 36,
+         "etco2": 64
+        },
+        "ritmo": "bradisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A hipóxia grave é emergência. O exame não pode atrasar a ventilação."
+       },
+       {
+        "rotulo": "Administrar flumazenil",
+        "correta": false,
+        "sinais": {
+         "fc": 56,
+         "pas": 106,
+         "pad": 64,
+         "spo2": 80,
+         "fr": 5,
+         "temp": 36,
+         "etco2": 60
+        },
+        "ritmo": "bradisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. O flumazenil é antídoto de benzodiazepínico e não reverte opioide. Pode precipitar convulsão."
+       },
+       {
+        "rotulo": "Colocar em Trendelenburg e observar",
+        "correta": false,
+        "sinais": {
+         "fc": 54,
+         "pas": 104,
+         "pad": 62,
+         "spo2": 78,
+         "fr": 4,
+         "temp": 36,
+         "etco2": 62
+        },
+        "ritmo": "bradisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A posição não corrige a hipoventilação por depressão do centro respiratório."
+       }
+      ]
+     },
+     {
+      "pergunta": "Após ventilar, qual o antídoto indicado?",
+      "condutas": [
+       {
+        "rotulo": "Naloxona 0,4 mg IV titulada até recuperar a frequência respiratória",
+        "correta": true,
+        "sinais": {
+         "fc": 72,
+         "pas": 112,
+         "pad": 70,
+         "spo2": 96,
+         "fr": 12,
+         "temp": 36.3,
+         "etco2": 40
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. A naloxona reverte a depressão respiratória por opioide e deve ser titulada."
+       },
+       {
+        "rotulo": "Naloxona 2 mg em bolus rápido e alta imediata",
+        "correta": false,
+        "sinais": {
+         "fc": 110,
+         "pas": 150,
+         "pad": 92,
+         "spo2": 95,
+         "fr": 22,
+         "temp": 36.6,
+         "etco2": 34
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A dose alta precipita abstinência aguda, com hipertensão, agitação e risco de edema pulmonar."
+       },
+       {
+        "rotulo": "Manter apenas oxigênio suplementar",
+        "correta": false,
+        "sinais": {
+         "fc": 64,
+         "pas": 108,
+         "pad": 66,
+         "spo2": 88,
+         "fr": 8,
+         "temp": 36.2,
+         "etco2": 50
+        },
+        "ritmo": "bradisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. O oxigênio não corrige a hipoventilação. O opioide continua deprimindo o centro respiratório."
+       }
+      ]
+     },
+     {
+      "pergunta": "Qual o cuidado de enfermagem após a estabilização?",
+      "condutas": [
+       {
+        "rotulo": "Manter monitorização por 4 a 6 horas pelo risco de reabsorção do opioide",
+        "correta": true,
+        "sinais": {
+         "fc": 76,
+         "pas": 114,
+         "pad": 72,
+         "spo2": 97,
+         "fr": 14,
+         "temp": 36.4,
+         "etco2": 38
+        },
+        "ritmo": "sinusal",
+        "efeito": "melhora",
+        "comentario": "Correto. A meia-vida da naloxona é menor que a de muitos opioides, permitindo nova depressão respiratória."
+       },
+       {
+        "rotulo": "Liberar o paciente após 30 minutos de saturação normal",
+        "correta": false,
+        "sinais": {
+         "fc": 70,
+         "pas": 112,
+         "pad": 70,
+         "spo2": 90,
+         "fr": 10,
+         "temp": 36.4,
+         "etco2": 46
+        },
+        "ritmo": "bradisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A recaída costuma ocorrer após a alta, quando não há monitorização."
+       },
+       {
+        "rotulo": "Repetir naloxona a cada 5 minutos de rotina, sem avaliar resposta",
+        "correta": false,
+        "sinais": {
+         "fc": 104,
+         "pas": 138,
+         "pad": 84,
+         "spo2": 96,
+         "fr": 20,
+         "temp": 36.5,
+         "etco2": 34
+        },
+        "ritmo": "taquisinusal",
+        "efeito": "piora",
+        "comentario": "Errado. A repetição sem critério precipita abstinência e dor intensa."
+       }
+      ]
+     }
+    ],
+    "desfecho": "Paciente monitorizada por seis horas, com recuperação completa e sem recidiva da depressão respiratória."
+   },
+   {
+    "id": "caso5",
+    "titulo": "Caso 5 · AVC isquêmico",
+    "pesoPredito": 65,
+    "intubado": false,
+    "resumo": "Mulher, 72 anos, hipertensa e com fibrilação atrial. Hemiparesia direita e afasia de instalação súbita há 1 hora e 20 minutos.",
+    "sinaisIniciais": {
+     "fc": 88,
+     "pas": 178,
+     "pad": 96,
+     "spo2": 96,
+     "fr": 18,
+     "temp": 36.5,
+     "etco2": 36
+    },
+    "ritmoInicial": "fibrilacao_atrial",
+    "etapas": [
+     {
+      "pergunta": "Qual o fluxo inicial correto?",
+      "condutas": [
+       {
+        "rotulo": "Acionar código AVC, realizar tomografia de crânio e glicemia capilar",
+        "correta": true,
+        "sinais": {
+         "fc": 86,
+         "pas": 176,
+         "pad": 94,
+         "spo2": 97,
+         "fr": 18,
+         "temp": 36.5,
+         "etco2": 36
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "melhora",
+        "comentario": "Correto. A tomografia exclui hemorragia e a glicemia exclui hipoglicemia, que simula déficit focal."
+       },
+       {
+        "rotulo": "Administrar AAS 300 mg antes da tomografia",
+        "correta": false,
+        "sinais": {
+         "fc": 90,
+         "pas": 180,
+         "pad": 98,
+         "spo2": 96,
+         "fr": 20,
+         "temp": 36.5,
+         "etco2": 35
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. Se houver hemorragia, o antiagregante agrava o sangramento. A imagem vem antes."
+       },
+       {
+        "rotulo": "Baixar a pressão rapidamente com nifedipino sublingual",
+        "correta": false,
+        "sinais": {
+         "fc": 96,
+         "pas": 120,
+         "pad": 70,
+         "spo2": 95,
+         "fr": 20,
+         "temp": 36.5,
+         "etco2": 34
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. A queda brusca reduz a perfusão da penumbra e amplia o infarto."
+       },
+       {
+        "rotulo": "Aguardar melhora espontânea em observação",
+        "correta": false,
+        "sinais": {
+         "fc": 88,
+         "pas": 178,
+         "pad": 96,
+         "spo2": 95,
+         "fr": 18,
+         "temp": 36.5,
+         "etco2": 35
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. O tempo é cérebro. Cada minuto sem reperfusão significa mais neurônios perdidos."
+       }
+      ]
+     },
+     {
+      "pergunta": "Tomografia sem sangramento, janela de 1h20, PA 176/94. Qual a conduta?",
+      "condutas": [
+       {
+        "rotulo": "Manter PA abaixo de 185/110 mmHg e iniciar alteplase 0,9 mg/kg",
+        "correta": true,
+        "sinais": {
+         "fc": 84,
+         "pas": 168,
+         "pad": 90,
+         "spo2": 97,
+         "fr": 18,
+         "temp": 36.6,
+         "etco2": 36
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "melhora",
+        "comentario": "Correto. A paciente está dentro da janela de 4,5 horas e a pressão permite a trombólise após controle."
+       },
+       {
+        "rotulo": "Iniciar alteplase com PA de 200/110 mmHg sem controle prévio",
+        "correta": false,
+        "sinais": {
+         "fc": 92,
+         "pas": 200,
+         "pad": 110,
+         "spo2": 96,
+         "fr": 20,
+         "temp": 36.6,
+         "etco2": 34
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. Pressão acima de 185/110 mmHg é contraindicação relativa e eleva muito o risco de hemorragia intracraniana."
+       },
+       {
+        "rotulo": "Passar sonda vesical antes da trombólise",
+        "correta": false,
+        "sinais": {
+         "fc": 90,
+         "pas": 178,
+         "pad": 96,
+         "spo2": 96,
+         "fr": 19,
+         "temp": 36.6,
+         "etco2": 35
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. Procedimentos invasivos antes da trombólise aumentam o risco de sangramento."
+       },
+       {
+        "rotulo": "Puncionar artéria femoral para gasometria",
+        "correta": false,
+        "sinais": {
+         "fc": 92,
+         "pas": 180,
+         "pad": 98,
+         "spo2": 96,
+         "fr": 20,
+         "temp": 36.6,
+         "etco2": 34
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. A punção arterial é contraindicada nas primeiras 24 horas após a trombólise."
+       }
+      ]
+     },
+     {
+      "pergunta": "Quais cuidados nas primeiras 24 horas pós-trombólise?",
+      "condutas": [
+       {
+        "rotulo": "Manter PA abaixo de 180/105 mmHg e avaliação neurológica a cada 15 minutos na primeira hora",
+        "correta": true,
+        "sinais": {
+         "fc": 80,
+         "pas": 156,
+         "pad": 84,
+         "spo2": 98,
+         "fr": 16,
+         "temp": 36.6,
+         "etco2": 37
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "melhora",
+        "comentario": "Correto. A monitorização seriada detecta precocemente transformação hemorrágica e reoclusão."
+       },
+       {
+        "rotulo": "Administrar AAS imediatamente após a infusão",
+        "correta": false,
+        "sinais": {
+         "fc": 86,
+         "pas": 172,
+         "pad": 92,
+         "spo2": 97,
+         "fr": 18,
+         "temp": 36.6,
+         "etco2": 36
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. O antiagregante é iniciado após 24 horas, conforme protocolo, pelo risco de sangramento."
+       },
+       {
+        "rotulo": "Manter cabeceira a 0° e sedação profunda",
+        "correta": false,
+        "sinais": {
+         "fc": 88,
+         "pas": 176,
+         "pad": 94,
+         "spo2": 94,
+         "fr": 20,
+         "temp": 36.6,
+         "etco2": 34
+        },
+        "ritmo": "fibrilacao_atrial",
+        "efeito": "piora",
+        "comentario": "Errado. A sedação impede a avaliação neurológica, principal instrumento de vigilância nesse período."
+       }
+      ]
+     }
+    ],
+    "desfecho": "Trombólise realizada em 2 horas e 10 minutos do início dos sintomas, com melhora parcial do déficit em 24 horas."
+   }
+  ]
+ }
+}
