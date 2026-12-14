@@ -1,0 +1,303 @@
+/* Painel do NEP – lista nominal por setor, conferência, presencial e equipe */
+(function () {
+  'use strict';
+  var C = window.CONFIG || {}, SB = C.supabase || {};
+  var main = document.getElementById('conteudo');
+  var base = String(SB.url || '').replace(/\/+$/, '');
+  var CHAVE_SESSAO = 'nep-painel-sessao';
+  var estado = { sit: null, equipe: null, pend: null, treinos: null };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function dataBR(d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function toast(t) {
+    var el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t;
+    document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2600);
+  }
+
+  /* ---------- sessão (login do Supabase) ---------- */
+  function sessao() { try { return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO) || 'null'); } catch (e) { return null; } }
+  function guardar(s) { try { if (s) sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(s)); else sessionStorage.removeItem(CHAVE_SESSAO); } catch (e) { /* ok */ } }
+  function auth(tipo, corpo) {
+    return fetch(base + '/auth/v1/token?grant_type=' + tipo, {
+      method: 'POST', headers: { apikey: SB.chave, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error(j && (j.error_description || j.msg || j.message) || 'Falha no login');
+        var s = { token: j.access_token, refresh: j.refresh_token, expira: Date.now() + (j.expires_in || 3600) * 1000 - 60000, email: j.user && j.user.email };
+        guardar(s); return s;
+      });
+    });
+  }
+  function tokenValido() {
+    var s = sessao();
+    if (!s) return Promise.reject(new Error('sem sessão'));
+    if (Date.now() < s.expira) return Promise.resolve(s.token);
+    return auth('refresh_token', { refresh_token: s.refresh }).then(function (n) { return n.token; });
+  }
+  function rpc(fn, args) {
+    return tokenValido().then(function (tk) {
+      return fetch(base + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: { apikey: SB.chave, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args || {})
+      });
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (r.status === 401) { guardar(null); telaLogin('Sua sessão expirou. Entre de novo.'); throw new Error('sessão'); }
+        if (!r.ok) throw new Error(j && (j.message || j.hint) || 'Erro ' + r.status);
+        return j;
+      });
+    });
+  }
+
+  /* ---------- telas ---------- */
+  function telaLogin(msg) {
+    document.getElementById('abas').hidden = true;
+    document.getElementById('sair').hidden = true;
+    if (!base || !SB.chave) {
+      main.innerHTML = '<div class="card vazio"><h2>Banco de dados não configurado</h2><p>Preencha <code>supabase.url</code> e <code>supabase.chave</code> no arquivo config.js.</p></div>';
+      return;
+    }
+    main.innerHTML = '<div class="card bloco login"><h1>Entrar</h1><p class="sub">Acesso restrito à equipe do NEP.</p>' +
+      '<form id="fLogin" class="av-ident"><div class="campos um"><label>E-mail<input name="email" type="email" autocomplete="username" required></label>' +
+      '<label>Senha<input name="senha" type="password" autocomplete="current-password" required></label></div>' +
+      '<p class="erro-form" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg || '') + '</p>' +
+      '<button class="btn btn-pri" type="submit">Entrar</button></form></div>';
+    document.getElementById('fLogin').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, bt = f.querySelector('button'); bt.disabled = true;
+      auth('password', { email: f.email.value.trim(), password: f.senha.value }).then(function () {
+        return rpc('eh_admin');
+      }).then(function (ok) {
+        if (!ok) { guardar(null); throw new Error('Este e-mail não está cadastrado como NEP no banco (tabela nep_admins).'); }
+        iniciar();
+      }).catch(function (err) {
+        bt.disabled = false; var p = f.querySelector('.erro-form'); p.hidden = false;
+        p.textContent = /invalid/i.test(err.message) ? 'E-mail ou senha incorretos.' : err.message;
+      });
+    });
+  }
+
+  function iniciar() {
+    document.getElementById('abas').hidden = false;
+    document.getElementById('sair').hidden = false;
+    estado = { sit: null, equipe: null, pend: null, treinos: estado.treinos };
+    abrir();
+  }
+  function abaAtual() { var h = (location.hash || '#situacao').slice(1); return ['situacao', 'conferir', 'presencial', 'equipe'].indexOf(h) >= 0 ? h : 'situacao'; }
+  function abrir() {
+    if (!sessao()) return telaLogin();
+    var a = abaAtual();
+    document.querySelectorAll('[data-aba]').forEach(function (x) { x.classList.toggle('ativo', x.getAttribute('data-aba') === a); });
+    main.innerHTML = '<div class="carregando">Carregando…</div>';
+    ({ situacao: abaSituacao, conferir: abaConferir, presencial: abaPresencial, equipe: abaEquipe })[a]();
+  }
+  function falha(e) { if (e.message !== 'sessão') main.innerHTML = '<div class="card vazio"><h2>Não foi possível carregar</h2><p>' + esc(e.message) + '</p></div>'; }
+  function treinos() {
+    if (estado.treinos) return Promise.resolve(estado.treinos);
+    return fetch('dados/conteudo.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      estado.treinos = d.treinamentos.map(function (t) { return { codigo: t.codigo, titulo: t.titulo, ativo: String(t.status).toLowerCase() === 'ativo' }; });
+      return estado.treinos;
+    });
+  }
+  function opcoes(lista, atual, todos) {
+    return '<option value="">' + esc(todos) + '</option>' + lista.map(function (v) { return '<option' + (v === atual ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+  }
+  function unicos(arr, k) { var o = []; arr.forEach(function (x) { if (o.indexOf(x[k]) < 0) o.push(x[k]); }); return o.sort(function (a, b) { return String(a).localeCompare(String(b), 'pt-BR'); }); }
+  function baixarCSV(nome, linhas) {
+    var txt = '﻿' + linhas.map(function (l) { return l.map(function (c) { c = String(c == null ? '' : c); return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+    a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- Situação: matriz por setor ---------- */
+  var filtroS = { setor: '', categoria: '', situacao: '', busca: '' };
+  function abaSituacao() {
+    (estado.sit ? Promise.resolve(estado.sit) : rpc('admin_situacao')).then(function (rows) {
+      estado.sit = rows; desenharSituacao();
+    }).catch(falha);
+  }
+  function desenharSituacao() {
+    var rows = estado.sit || [];
+    var codigos = unicos(rows, 'codigo');
+    var pessoas = {}, ordem = [];
+    rows.forEach(function (r) {
+      var p = pessoas[r.equipe_id];
+      if (!p) { p = pessoas[r.equipe_id] = { id: r.equipe_id, nome: r.nome, coren: r.coren, matricula: r.matricula, setor: r.setor, categoria: r.categoria, st: {}, ok: 0, tot: 0 }; ordem.push(p); }
+      p.st[r.codigo] = r; p.tot++; if (r.situacao === 'Em dia') p.ok++;
+    });
+    var f = filtroS, b = semAcento(f.busca);
+    var vis = ordem.filter(function (p) {
+      return (!f.setor || p.setor === f.setor) && (!f.categoria || p.categoria === f.categoria) &&
+        (!b || semAcento(p.nome).indexOf(b) >= 0 || String(p.coren || '').indexOf(b) >= 0) &&
+        (!f.situacao || (f.situacao === 'completos' ? p.ok === p.tot : p.ok < p.tot));
+    });
+    var ok = vis.reduce(function (a, p) { return a + p.ok; }, 0), tot = vis.reduce(function (a, p) { return a + p.tot; }, 0);
+    var icone = { 'Em dia': ['ok', '✓'], 'Pendente': ['pend', '–'], 'Versão anterior': ['ant', '↻'], 'Vencido': ['ant', '↻'] };
+    var setorAnt = null;
+    main.innerHTML = '<h1>Situação da equipe</h1><p class="sub">Profissionais ativos × treinamentos obrigatórios da categoria. Em dia = aprovado na versão atual do POP há menos de 12 meses.</p>' +
+      '<div class="card bloco filtros">' +
+        '<label>Setor<select data-f="setor">' + opcoes(unicos(ordem, 'setor'), f.setor, 'Todos') + '</select></label>' +
+        '<label>Categoria<select data-f="categoria">' + opcoes(unicos(ordem, 'categoria'), f.categoria, 'Todas') + '</select></label>' +
+        '<label>Mostrar<select data-f="situacao"><option value="">Todos</option><option value="pendentes"' + (f.situacao === 'pendentes' ? ' selected' : '') + '>Com pendências</option><option value="completos"' + (f.situacao === 'completos' ? ' selected' : '') + '>Com tudo em dia</option></select></label>' +
+        '<label>Buscar<input data-f="busca" type="search" placeholder="Nome ou COREN" value="' + esc(f.busca) + '"></label>' +
+        '<button class="btn btn-sec" id="csv">Baixar planilha (CSV)</button>' +
+      '</div>' +
+      '<p class="resumo"><b>' + vis.length + '</b> profissionais · <b>' + (tot ? Math.round(ok * 100 / tot) : 0) + '%</b> das obrigações em dia (' + ok + ' de ' + tot + ') · ' +
+        '<span class="st ok">✓</span> em dia <span class="st pend">–</span> pendente <span class="st ant">↻</span> versão anterior ou vencido</p>' +
+      '<div class="card matriz-wrap"><table class="tabela matriz"><thead><tr><th>Profissional</th>' +
+        codigos.map(function (c) { return '<th class="c">' + esc(c) + '</th>'; }).join('') + '<th class="num">Em dia</th></tr></thead><tbody>' +
+        vis.map(function (p) {
+          var cab = '';
+          if (p.setor !== setorAnt) { setorAnt = p.setor; cab = '<tr class="grupo"><td colspan="' + (codigos.length + 2) + '">' + esc(p.setor) + '</td></tr>'; }
+          return cab + '<tr><td><strong>' + esc(p.nome) + '</strong><small>' + esc(p.categoria) + (p.coren ? ' · COREN ' + esc(p.coren) : ' · sem COREN') + '</small></td>' +
+            codigos.map(function (c) {
+              var r = p.st[c]; if (!r) return '<td class="c na">·</td>';
+              var ic = icone[r.situacao] || ['pend', '?'];
+              return '<td class="c"><span class="st ' + ic[0] + '" title="' + esc(r.situacao + (r.data_aprovacao ? ' – ' + dataBR(r.data_aprovacao) : '')) + '">' + ic[1] + '</span></td>';
+            }).join('') + '<td class="num">' + p.ok + '/' + p.tot + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    main.querySelectorAll('[data-f]').forEach(function (el) {
+      el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', function () {
+        filtroS[el.getAttribute('data-f')] = el.value;
+        var pos = el.tagName === 'INPUT' ? el.selectionStart : null;
+        desenharSituacao();
+        if (pos != null) { var n = main.querySelector('[data-f="busca"]'); n.focus(); n.setSelectionRange(pos, pos); }
+      });
+    });
+    document.getElementById('csv').addEventListener('click', function () {
+      var l = [['Setor', 'Categoria', 'Nome', 'Matrícula', 'COREN'].concat(codigos).concat(['Em dia', 'Obrigações'])];
+      vis.forEach(function (p) {
+        l.push([p.setor, p.categoria, p.nome, p.matricula, p.coren].concat(codigos.map(function (c) {
+          var r = p.st[c]; return r ? r.situacao + (r.data_aprovacao ? ' (' + dataBR(r.data_aprovacao) + ')' : '') : 'Não se aplica';
+        })).concat([p.ok, p.tot]));
+      });
+      baixarCSV('situacao-capacitacao-' + new Date().toISOString().slice(0, 10) + '.csv', l);
+    });
+  }
+
+  /* ---------- A conferir ---------- */
+  function carregarEquipe() { return estado.equipe ? Promise.resolve(estado.equipe) : rpc('admin_equipe').then(function (e) { estado.equipe = e; return e; }); }
+  function rotuloPessoa(p) { return p.nome + ' · ' + (p.coren ? 'COREN ' + p.coren : 'sem COREN') + ' · ' + p.setor; }
+  function abaConferir() {
+    Promise.all([rpc('admin_registros', { p_so_pendentes: true }), carregarEquipe()]).then(function (r) {
+      var pend = r[0], eq = r[1].filter(function (p) { return p.ativo; });
+      if (!pend.length) { main.innerHTML = '<h1>A conferir</h1><div class="card vazio"><h2>Nada a conferir</h2><p>Todas as avaliações estão ligadas a um profissional da equipe.</p></div>'; return; }
+      main.innerHTML = '<h1>A conferir</h1><p class="sub">Avaliações em que o COREN não foi encontrado ou o nome não conferiu. Escolha o profissional certo para que contem nos indicadores. Se a pessoa não está na lista, cadastre-a na aba Equipe.</p>' +
+        '<datalist id="pessoas">' + eq.map(function (p) { return '<option value="' + esc(rotuloPessoa(p)) + '">'; }).join('') + '</datalist>' +
+        '<div class="card matriz-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Treinamento</th><th>Informado</th><th>Situação</th><th>Ligar a</th></tr></thead><tbody>' +
+        pend.map(function (g) {
+          return '<tr data-reg="' + esc(g.id) + '"><td>' + esc(dataBR(g.criadoEm)) + '</td><td>' + esc(g.codigo) + '<br><small>' + esc(g.nota) + '% · ' + (g.aprovado ? 'aprovado' : 'reprovado') + '</small></td>' +
+            '<td>' + esc(g.nomeInformado) + '<br><small>COREN ' + esc(g.corenInformado) + '</small></td><td>' + esc(g.conferencia) + '</td>' +
+            '<td class="ligar"><input list="pessoas" placeholder="Digite o nome" aria-label="Profissional"><button class="btn btn-sec">Ligar</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+      main.querySelectorAll('tr[data-reg] button').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          var tr = bt.closest('tr'), v = tr.querySelector('input').value;
+          var p = eq.filter(function (x) { return rotuloPessoa(x) === v; })[0];
+          if (!p) { toast('Escolha um nome da lista.'); return; }
+          bt.disabled = true;
+          rpc('admin_vincular', { p_registro: Number(tr.getAttribute('data-reg')), p_equipe: p.id }).then(function () {
+            estado.sit = null; tr.remove(); toast('Avaliação ligada a ' + p.nome + '.');
+          }).catch(function (e) { bt.disabled = false; toast(e.message); });
+        });
+      });
+    }).catch(falha);
+  }
+
+  /* ---------- Presencial ---------- */
+  function abaPresencial() {
+    Promise.all([carregarEquipe(), treinos()]).then(function (r) {
+      var eq = r[0].filter(function (p) { return p.ativo; }), tr = r[1];
+      var setores = unicos(eq, 'setor');
+      main.innerHTML = '<h1>Treinamento presencial</h1><p class="sub">Registre quem participou de um treinamento presencial. Conta como "em dia" na versão atual do POP.</p>' +
+        '<form class="card bloco presencial" id="fPres">' +
+          '<div class="filtros"><label>Treinamento<select name="codigo" required><option value="">Escolha…</option>' +
+            tr.map(function (t) { return '<option value="' + esc(t.codigo) + '">' + esc(t.codigo + ' – ' + t.titulo) + (t.ativo ? '' : ' (em preparação)') + '</option>'; }).join('') +
+          '</select></label><label>Data<input type="date" name="data" required value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
+          '<label>Buscar<input type="search" id="bPres" placeholder="Nome"></label></div>' +
+          setores.map(function (s) {
+            var ps = eq.filter(function (p) { return p.setor === s; });
+            return '<fieldset class="setor-grupo"><legend><label><input type="checkbox" data-todos="' + esc(s) + '"> ' + esc(s) + ' (' + ps.length + ')</label></legend><div class="pessoas">' +
+              ps.map(function (p) { return '<label data-nome="' + esc(semAcento(p.nome)) + '"><input type="checkbox" name="p" value="' + esc(p.id) + '" data-setor="' + esc(s) + '"> ' + esc(p.nome) + ' <small>' + esc(p.categoria) + '</small></label>'; }).join('') +
+              '</div></fieldset>';
+          }).join('') +
+          '<p class="resumo" id="nPres">0 selecionados</p><button class="btn btn-pri" type="submit">Registrar presença</button></form>';
+      var f = document.getElementById('fPres');
+      function contar() { document.getElementById('nPres').textContent = f.querySelectorAll('input[name=p]:checked').length + ' selecionados'; }
+      f.addEventListener('change', function (e) {
+        var s = e.target.getAttribute('data-todos');
+        if (s !== null) f.querySelectorAll('input[name=p][data-setor="' + s.replace(/"/g, '\\"') + '"]').forEach(function (c) { if (!c.closest('label').hidden) c.checked = e.target.checked; });
+        contar();
+      });
+      document.getElementById('bPres').addEventListener('input', function (e) {
+        var b = semAcento(e.target.value);
+        f.querySelectorAll('label[data-nome]').forEach(function (l) { l.hidden = !!b && l.getAttribute('data-nome').indexOf(b) < 0; });
+      });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var ids = [].map.call(f.querySelectorAll('input[name=p]:checked'), function (c) { return Number(c.value); });
+        if (!f.codigo.value || !ids.length) { toast('Escolha o treinamento e pelo menos uma pessoa.'); return; }
+        var bt = f.querySelector('button[type=submit]'); bt.disabled = true;
+        rpc('admin_presencial', { p_codigo: f.codigo.value, p_equipe: ids, p_data: f.data.value }).then(function (n) {
+          estado.sit = null; toast(n + ' presenças registradas.');
+          f.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.checked = false; }); contar(); bt.disabled = false;
+        }).catch(function (err) { bt.disabled = false; toast(err.message); });
+      });
+    }).catch(falha);
+  }
+
+  /* ---------- Equipe ---------- */
+  function lerTabelaColada(txt) {
+    var linhas = txt.replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); });
+    if (!linhas.length) return [];
+    var sep = linhas[0].indexOf('\t') >= 0 ? '\t' : ';';
+    var cab = linhas.shift().split(sep).map(function (h) { return semAcento(h).replace(/[^a-z]/g, ''); });
+    var mapa = { nome: 'nome', matricula: 'matricula', coren: 'coren', categoria: 'categoria', setor: 'setor', vinculo: 'vinculo', observacao: 'observacao' };
+    return linhas.map(function (l) {
+      var c = l.split(sep), o = {};
+      cab.forEach(function (h, i) { if (mapa[h]) o[mapa[h]] = (c[i] || '').trim(); });
+      return o;
+    }).filter(function (o) { return o.nome && o.categoria && o.setor; });
+  }
+  function abaEquipe() {
+    carregarEquipe().then(function (eq) {
+      var ativos = eq.filter(function (p) { return p.ativo; }).length;
+      main.innerHTML = '<h1>Equipe</h1><p class="sub">' + ativos + ' profissionais ativos de ' + eq.length + ' cadastrados. Quem fica inativo sai dos indicadores, mas o histórico é mantido.</p>' +
+        '<details class="card bloco"><summary><strong>Importar ou atualizar a equipe</strong></summary>' +
+          '<p class="sub">Cole uma tabela (do Excel ou Google Planilhas) com o cabeçalho: Nome, Matrícula, COREN, Categoria, Setor, Vínculo. Quem já existe é atualizado pelo COREN; sem COREN, pelo nome.</p>' +
+          '<textarea id="cola" rows="8" placeholder="Nome&#9;Matrícula&#9;COREN&#9;Categoria&#9;Setor"></textarea>' +
+          '<label class="lembrar"><input type="checkbox" id="subst"> Inativar quem não está nesta lista (use quando colar a equipe inteira)</label>' +
+          '<button class="btn btn-pri" id="importar" style="width:auto">Importar</button></details>' +
+        '<div class="card matriz-wrap"><table class="tabela"><thead><tr><th>Setor</th><th>Nome</th><th>Categoria</th><th>COREN</th><th>Matrícula</th><th>Ativo</th></tr></thead><tbody>' +
+        eq.map(function (p) {
+          return '<tr' + (p.ativo ? '' : ' class="inativo"') + '><td>' + esc(p.setor) + '</td><td>' + esc(p.nome) + (p.observacao ? '<br><small class="alerta">' + esc(p.observacao) + '</small>' : '') + '</td><td>' + esc(p.categoria) + '</td>' +
+            '<td>' + esc(p.coren || '–') + '</td><td>' + esc(p.matricula || '–') + '</td><td><input type="checkbox" data-ativo="' + esc(p.id) + '"' + (p.ativo ? ' checked' : '') + ' aria-label="Ativo"></td></tr>';
+        }).join('') + '</tbody></table></div>';
+      document.getElementById('importar').addEventListener('click', function () {
+        var linhas = lerTabelaColada(document.getElementById('cola').value);
+        if (!linhas.length) { toast('Não encontrei linhas com Nome, Categoria e Setor.'); return; }
+        rpc('admin_importar_equipe', { p_linhas: linhas, p_substituir: document.getElementById('subst').checked }).then(function (r) {
+          toast(r.novos + ' novos, ' + r.atualizados + ' atualizados, ' + r.inativados + ' inativados.');
+          estado.equipe = null; estado.sit = null; abaEquipe();
+        }).catch(function (e) { toast(e.message); });
+      });
+      main.querySelectorAll('[data-ativo]').forEach(function (c) {
+        c.addEventListener('change', function () {
+          rpc('admin_ativo', { p_equipe: Number(c.getAttribute('data-ativo')), p_ativo: c.checked }).then(function () {
+            estado.sit = null; estado.equipe = null; c.closest('tr').classList.toggle('inativo', !c.checked);
+          }).catch(function (e) { c.checked = !c.checked; toast(e.message); });
+        });
+      });
+    }).catch(falha);
+  }
+
+  document.getElementById('sair').addEventListener('click', function () { guardar(null); telaLogin(); });
+  window.addEventListener('hashchange', function () { if (sessao()) abrir(); });
+  if (sessao()) iniciar(); else telaLogin();
+})();

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel do NEP – Educação Permanente HOSPESC</title>
+  <meta name="theme-color" content="#0B5FC4">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="painel-nep">
+  <header class="topo">
+    <div class="topo-in">
+      <a class="marca" href="./" aria-label="Voltar ao site">
+        <img src="assets/logo-hospesc.png" alt="HOSPESC – Hospital dos Pescadores" width="160" height="40">
+        <span class="marca-txt"><strong>Painel do NEP</strong><small>Capacitação da equipe</small></span>
+      </a>
+      <nav class="menu" aria-label="Painel" id="abas" hidden>
+        <a href="#situacao" data-aba="situacao">Situação</a>
+        <a href="#conferir" data-aba="conferir">A conferir</a>
+        <a href="#presencial" data-aba="presencial">Presencial</a>
+        <a href="#equipe" data-aba="equipe">Equipe</a>
+      </nav>
+      <button class="btn btn-sec sair" id="sair" hidden>Sair</button>
+    </div>
+  </header>
+  <main id="conteudo" tabindex="-1"><div class="carregando">Carregando…</div></main>
+  <script src="config.js"></script>
+  <script src="assets/nep.js"></script>
+</body>
+</html>

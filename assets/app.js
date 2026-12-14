@@ -32,44 +32,33 @@
     document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2400);
   }
 
-  /* ---------- dados ---------- */
-  function csv(texto) {
-    var linhas = [], campo = '', linha = [], q = false;
-    for (var i = 0; i < texto.length; i++) {
-      var c = texto[i];
-      if (q) {
-        if (c === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else q = false; }
-        else campo += c;
-      } else if (c === '"') q = true;
-      else if (c === ',') { linha.push(campo); campo = ''; }
-      else if (c === '\n' || c === '\r') {
-        if (c === '\r' && texto[i + 1] === '\n') i++;
-        linha.push(campo); linhas.push(linha); linha = []; campo = '';
-      } else campo += c;
-    }
-    if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
-    var cab = (linhas.shift() || []).map(function (h) { return h.trim(); });
-    return linhas.filter(function (l) { return l.some(function (x) { return x.trim(); }); }).map(function (l) {
-      var o = {}; cab.forEach(function (h, j) { o[h] = (l[j] || '').trim(); }); return o;
+  /* ---------- banco de dados (Supabase) ---------- */
+  var SB = C.supabase || {};
+  var temBanco = !!(url(SB.url) && SB.chave);
+  function rpc(fn, args) {
+    return fetch(String(SB.url).replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: /^sb_publishable_/.test(SB.chave) ? { apikey: SB.chave, 'Content-Type': 'application/json' }
+        : { apikey: SB.chave, Authorization: 'Bearer ' + SB.chave, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (!r.ok) throw new Error((j && (j.message || j.erro)) || ('Erro ' + r.status));
+        return j;
+      });
     });
   }
-  function buscar(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
+  var quizOnline = null; // { codigo: { questoes, notaMin, versao } }
+  function carregarQuizOnline() {
+    if (!temBanco) { quizOnline = {}; return Promise.resolve(); }
+    return rpc('quiz_treinamentos').then(function (l) {
+      var m = {}; (l || []).forEach(function (x) { m[x.codigo] = x; }); quizOnline = m;
+    }).catch(function () { quizOnline = {}; });
+  }
 
+  /* ---------- dados ---------- */
   function carregar() {
-    var p = C.planilha || {};
-    var usarPlanilha = p.trilhas && p.treinamentos;
-    var local = fetch('dados/conteudo.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
-    if (!usarPlanilha) return local;
-    return Promise.all([buscar(p.trilhas), buscar(p.treinamentos), p.categorias ? buscar(p.categorias) : Promise.resolve('')])
-      .then(function (r) {
-        var cats = r[2] ? csv(r[2]).map(function (x) { return x.categoria; }).filter(Boolean) : [];
-        var d = { trilhas: csv(r[0]), treinamentos: csv(r[1]), categorias: cats };
-        // se a planilha vier vazia ou com cabeçalhos alterados, usa o conteúdo de reserva
-        var ok = d.trilhas.length && d.treinamentos.length && 'id' in d.trilhas[0] && 'codigo' in d.treinamentos[0] && 'trilha' in d.treinamentos[0];
-        if (!ok) { console.warn('Planilha de conteúdo inválida; usando dados/conteudo.json'); return local; }
-        return d;
-      })
-      .catch(function () { return local; });
+    return fetch('dados/conteudo.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
 
   function normalizar(d) {
@@ -223,17 +212,175 @@
     if (t.cards.length) blocos += '<section class="card bloco"><h2>Revisão rápida</h2><p class="sub">Toque no cartão para ver a resposta.</p><div class="flips">' +
       t.cards.map(function (p) { return '<button class="flip" aria-pressed="false"><div class="flip-in"><div class="flip-f"><small>Pergunta</small><span>' + esc(p[0]) + '</span><small>Toque para virar</small></div><div class="flip-v"><small>Resposta</small><span>' + esc(p[1]) + '</span><small></small></div></div></button>'; }).join('') + '</div></section>';
     blocos += '<section class="card bloco" id="quiz-area" hidden></section>';
-    var ok = feito(t.codigo);
-    var lateral = '<aside class="lateral"><div class="card acao"><h3>Quiz do treinamento</h3>' +
-      (t.quiz ? '<a class="btn btn-pri" href="' + esc(t.quiz) + '" target="_blank" rel="noopener">' + ico('play') + ' Fazer o quiz</a>' +
-        '<button class="btn btn-sec" style="margin-top:8px" data-acao="quiz-aqui" data-url="' + esc(t.quiz) + '">Responder nesta página</button>'
-        : '<span class="btn btn-pri" aria-disabled="true">' + ico('play') + ' Quiz em configuração</span>') +
-      '<p>Use seu nome e matrícula como estão no cadastro do hospital. Nota mínima: ' + esc(C.notaMinima || 70) + '%. É o quiz que conta como registro oficial.</p></div>' +
+    var lateral = '<aside class="lateral"><div class="card acao" id="card-quiz">' + cardQuiz(t) + '</div>' +
       '<div class="card acao">' + popBtn + '</div>' +
-      '<div class="card acao"><button class="btn ' + (ok ? 'btn-ok' : 'btn-sec') + '" data-acao="concluir" data-cod="' + esc(t.codigo) + '" aria-pressed="' + ok + '">' + ico('check') + (ok ? ' Concluído neste aparelho' : ' Marcar como concluído') + '</button>' +
-      '<p>Serve só para acompanhar seu progresso aqui no site.</p></div></aside>';
+      '<div class="card acao" id="card-marcar"' + (quizOnline && quizOnline[t.codigo] ? ' hidden' : '') + '>' + cardMarcar(t) + '</div></aside>';
     return cab + '<div class="treino"><div>' + blocos + '</div>' + lateral + '</div>';
   }
+  function cardMarcar(t) {
+    var ok = feito(t.codigo);
+    return '<button class="btn ' + (ok ? 'btn-ok' : 'btn-sec') + '" data-acao="concluir" data-cod="' + esc(t.codigo) + '" aria-pressed="' + ok + '">' + ico('check') + (ok ? ' Concluído neste aparelho' : ' Marcar como concluído') + '</button>' +
+      '<p>Serve só para acompanhar seu progresso aqui no site.</p>';
+  }
+  function cardQuiz(t) {
+    var q = quizOnline && quizOnline[t.codigo];
+    var h = '<h3>Avaliação do treinamento</h3>';
+    if (q) {
+      var ok = feito(t.codigo);
+      return h + (ok ? '<p class="selo-ok">' + ico('check') + ' Você foi aprovado(a) neste aparelho</p>' : '') +
+        '<button class="btn btn-pri" data-acao="avaliar" data-cod="' + esc(t.codigo) + '">' + ico('play') + (ok ? ' Refazer a avaliação' : ' Fazer a avaliação') + '</button>' +
+        '<p>' + esc(q.questoes) + ' questões · nota mínima ' + esc(q.notaMin) + '%. Identifique-se com o COREN e o nome completo: o resultado é o registro oficial do NEP.</p>';
+    }
+    if (quizOnline === null) return h + '<span class="btn btn-pri" aria-disabled="true">Carregando…</span>';
+    if (t.quiz) {
+      return h + '<a class="btn btn-pri" href="' + esc(t.quiz) + '" target="_blank" rel="noopener">' + ico('play') + ' Fazer o quiz</a>' +
+        '<button class="btn btn-sec" style="margin-top:8px" data-acao="quiz-aqui" data-url="' + esc(t.quiz) + '">Responder nesta página</button>' +
+        '<p>Nota mínima: ' + esc(C.notaMinima || 70) + '%.</p>';
+    }
+    return h + '<span class="btn btn-pri" aria-disabled="true">' + ico('play') + ' Avaliação em preparação</span><p>Enquanto isso, estude o conteúdo e o documento completo.</p>';
+  }
+
+  /* ---------- avaliação online ---------- */
+  var AV = null;
+  function areaAval() { return document.getElementById('quiz-area'); }
+  function abrirAvaliacao(cod) {
+    var t = D.treinamentos.filter(function (x) { return x.codigo === cod; })[0], area = areaAval();
+    if (!t || !area) return;
+    var id = ler('ident', null);
+    AV = { cod: cod, titulo: t.titulo };
+    area.hidden = false;
+    area.innerHTML = '<h2>Avaliação: ' + esc(t.titulo) + '</h2>' +
+      '<form class="av-ident" data-form="ident" novalidate>' +
+      '<p class="sub">Informe os dados do seu cadastro no hospital. Eles registram que você fez o treinamento.</p>' +
+      '<div class="campos"><label>COREN (só os números)<input name="coren" inputmode="numeric" autocomplete="off" required value="' + esc(id && id.coren || '') + '"></label>' +
+      '<label>Nome completo<input name="nome" autocomplete="name" required value="' + esc(id && id.nome || '') + '"></label></div>' +
+      '<label class="lembrar"><input type="checkbox" name="lembrar"' + (id ? ' checked' : '') + '> Lembrar neste aparelho (não marque em computador compartilhado)</label>' +
+      '<p class="erro-form" role="alert" hidden></p>' +
+      '<button class="btn btn-pri" type="submit">Começar a avaliação</button></form>';
+    area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function erroForm(form, msg) { var e = form.querySelector('.erro-form'); e.textContent = msg; e.hidden = !msg; }
+  function enviarIdent(form) {
+    var coren = form.coren.value.replace(/\D/g, ''), nome = form.nome.value.replace(/\s+/g, ' ').trim();
+    if (coren.length < 2) return erroForm(form, 'Informe o número do COREN.');
+    if (nome.split(' ').filter(function (p) { return p.length > 1; }).length < 2) return erroForm(form, 'Informe o nome completo.');
+    if (form.lembrar.checked) gravar('ident', { coren: coren, nome: nome });
+    else { try { localStorage.removeItem('nep-ident'); } catch (e) { /* ok */ } delete mem.ident; }
+    AV.coren = coren; AV.nome = nome;
+    var area = areaAval();
+    area.innerHTML = '<h2>Avaliação: ' + esc(AV.titulo) + '</h2><div class="carregando">Carregando as questões…</div>';
+    rpc('quiz_questoes', { p_codigo: AV.cod }).then(function (d) {
+      if (!d || !d.ok) throw new Error(d && d.erro || 'Não foi possível carregar as questões.');
+      AV.questoes = d.questoes;
+      area.innerHTML = '<h2>Avaliação: ' + esc(AV.titulo) + '</h2>' +
+        '<p class="sub">' + esc(nome.toUpperCase()) + ' · COREN ' + esc(coren) + ' · <button type="button" class="link" data-acao="avaliar" data-cod="' + esc(AV.cod) + '">trocar</button></p>' +
+        '<form data-form="respostas"><ol class="av-questoes">' + d.questoes.map(function (q) {
+          return '<li><fieldset><legend>' + esc(q.pergunta) + '</legend>' + q.alternativas.map(function (a, i) {
+            var l = 'ABCD'[i];
+            return '<label class="alt"><input type="radio" name="q' + esc(q.n) + '" value="' + l + '"><span class="letra">' + l + '</span><span>' + esc(a) + '</span></label>';
+          }).join('') + '</fieldset></li>';
+        }).join('') + '</ol><p class="erro-form" role="alert" hidden></p>' +
+        '<button class="btn btn-pri" type="submit">Enviar respostas</button></form>';
+    }).catch(function (e) {
+      area.innerHTML = '<h2>Avaliação</h2><div class="aviso">' + esc(e.message) + '</div>';
+    });
+  }
+  function enviarRespostas(form) {
+    var resp = {}, falta = 0;
+    AV.questoes.forEach(function (q) {
+      var m = form.querySelector('input[name="q' + q.n + '"]:checked');
+      if (m) resp[q.n] = m.value; else falta++;
+    });
+    if (falta) return erroForm(form, 'Falta responder ' + falta + (falta === 1 ? ' questão.' : ' questões.'));
+    var bt = form.querySelector('button[type="submit"]'); bt.disabled = true; bt.textContent = 'Enviando…';
+    rpc('quiz_registrar', { p_codigo: AV.cod, p_coren: AV.coren, p_nome: AV.nome, p_respostas: resp }).then(function (r) {
+      if (!r || !r.ok) throw new Error(r && r.erro || 'Não foi possível registrar.');
+      if (r.aprovado) marcar(AV.cod, true);
+      var porN = {}; AV.questoes.forEach(function (q) { porN[q.n] = q; });
+      var area = areaAval();
+      area.innerHTML = '<h2>Resultado</h2>' +
+        '<div class="av-res ' + (r.aprovado ? 'ok' : 'nao') + '"><strong>' + esc(String(r.nota).replace('.', ',').replace(/,0$/, '')) + '%</strong>' +
+        '<span>' + (r.aprovado ? 'Aprovado(a)! Seu treinamento foi registrado.' : 'Não atingiu a nota mínima de ' + esc(r.notaMin) + '%.') + '</span>' +
+        '<small>' + esc(r.acertos) + ' de ' + esc(r.total) + ' acertos</small></div>' +
+        (r.aviso ? '<div class="aviso" style="margin-top:12px">' + esc(r.aviso) + '</div>' : '') +
+        '<h3 style="margin-top:20px">Correção</h3><ol class="av-correcao">' + r.correcao.map(function (c) {
+          var q = porN[c.n] || { pergunta: '', alternativas: [] };
+          var txt = function (l) { var i = 'ABCD'.indexOf(l); return i < 0 ? '(sem resposta)' : l + ') ' + (q.alternativas[i] || ''); };
+          return '<li class="' + (c.acertou ? 'certo' : 'errado') + '"><p class="perg">' + esc(q.pergunta) + '</p>' +
+            '<p>' + (c.acertou ? ico('check') : ico('x')) + ' Sua resposta: ' + esc(txt(c.resposta)) + '</p>' +
+            (c.acertou ? '' : '<p class="correta">Correta: ' + esc(txt(c.correta)) + '</p>') +
+            (c.comentario ? '<p class="coment">' + esc(c.comentario) + '</p>' : '') + '</li>';
+        }).join('') + '</ol>' +
+        (r.aprovado ? '<a class="btn btn-sec" href="#/indicadores">Ver os indicadores de capacitação</a>'
+          : '<button class="btn btn-pri" data-acao="avaliar" data-cod="' + esc(AV.cod) + '">Revisar e refazer a avaliação</button>');
+      var cq = document.getElementById('card-quiz'), t = D.treinamentos.filter(function (x) { return x.codigo === AV.cod; })[0];
+      if (cq && t) cq.innerHTML = cardQuiz(t);
+      area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (e) {
+      bt.disabled = false; bt.textContent = 'Enviar respostas'; erroForm(form, e.message);
+    });
+  }
+
+  /* ---------- indicadores ---------- */
+  function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+  function barra(p) {
+    var cls = p >= 80 ? 'bom' : p >= 50 ? 'medio' : 'baixo';
+    return '<div class="barra ' + cls + '" role="img" aria-label="' + p + '%"><i style="width:' + p + '%"></i></div><span class="pct">' + p + '%</span>';
+  }
+  function pIndicadores() {
+    return '<h1>Indicadores de capacitação</h1><p class="sub">Quanto da equipe está em dia com os treinamentos obrigatórios da sua categoria. Os números se atualizam a cada avaliação feita no site.</p>' +
+      '<div id="ind"><div class="carregando">Carregando…</div></div>';
+  }
+  var IND = null;
+  function carregarIndicadores() {
+    var alvo = document.getElementById('ind');
+    if (!temBanco) { alvo.innerHTML = '<div class="card vazio"><h2>Indicadores ainda não configurados</h2><p>O NEP precisa ligar o banco de dados do site (arquivo config.js).</p></div>'; return; }
+    rpc('indicadores').then(function (d) { IND = d; renderIndicadores(); })
+      .catch(function () { alvo.innerHTML = '<div class="card vazio"><h2>Não foi possível carregar os indicadores</h2><p>Verifique a conexão e tente novamente.</p></div>'; });
+  }
+  function renderIndicadores() {
+    var alvo = document.getElementById('ind'); if (!alvo || !IND) return;
+    var cat = ler('ind-cat', 'Todas');
+    var cats = []; IND.grupos.forEach(function (g) { if (cats.indexOf(g.categoria) < 0) cats.push(g.categoria); });
+    if (cat !== 'Todas' && cats.indexOf(cat) < 0) cat = 'Todas';
+    var G = IND.grupos.filter(function (g) { return cat === 'Todas' || g.categoria === cat; });
+    var tot = G.reduce(function (a, g) { a.p += g.profissionais; a.o += g.obrigacoes; a.e += g.emDia; a.c += g.completos; return a; }, { p: 0, o: 0, e: 0, c: 0 });
+    var setores = {};
+    G.forEach(function (g) { var s = setores[g.setor] = setores[g.setor] || { p: 0, o: 0, e: 0, c: 0 }; s.p += g.profissionais; s.o += g.obrigacoes; s.e += g.emDia; s.c += g.completos; });
+    var nomesS = Object.keys(setores).sort(function (a, b) { return a === 'Outros setores' ? 1 : b === 'Outros setores' ? -1 : a.localeCompare(b, 'pt-BR'); });
+    var titulos = {}; IND.treinamentos.forEach(function (t) { titulos[t.codigo] = t; });
+    var porT = {};
+    IND.porTreino.filter(function (x) { return cat === 'Todas' || x.categoria === cat; }).forEach(function (x) {
+      var t = porT[x.codigo] = porT[x.codigo] || { o: 0, e: 0, d: 0 }; t.o += x.obrigacoes; t.e += x.emDia; t.d += x.desatualizado;
+    });
+    var mesAtual = IND.meses[IND.meses.length - 1] || { avaliacoes: 0, aprovacoes: 0 };
+    var maxM = Math.max.apply(null, IND.meses.map(function (m) { return m.avaliacoes; }).concat([1]));
+    var nomeMes = function (m) { var p = m.split('-'); return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+p[1] - 1] + '/' + p[0].slice(2); };
+    alvo.innerHTML =
+      '<div class="chips" role="group" aria-label="Categoria" style="margin:16px 0">' + ['Todas'].concat(cats).map(function (c) {
+        return '<button class="chip" data-indcat="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c === 'Todas' ? 'Toda a equipe' : c) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="kpis">' +
+        '<div class="card kpi"><small>Obrigações em dia</small><strong>' + pct(tot.e, tot.o) + '%</strong><span>' + tot.e + ' de ' + tot.o + '</span></div>' +
+        '<div class="card kpi"><small>Profissionais com tudo em dia</small><strong>' + pct(tot.c, tot.p) + '%</strong><span>' + tot.c + ' de ' + tot.p + '</span></div>' +
+        '<div class="card kpi"><small>Avaliações neste mês</small><strong>' + mesAtual.avaliacoes + '</strong><span>' + mesAtual.aprovacoes + ' aprovações</span></div>' +
+      '</div>' +
+      '<section class="card bloco"><h2>Por setor</h2><div style="overflow-x:auto"><table class="tabela ind"><thead><tr><th>Setor</th><th class="num">Profissionais</th><th>Obrigações em dia</th><th class="num">Com tudo em dia</th></tr></thead><tbody>' +
+        nomesS.map(function (n) { var s = setores[n]; return '<tr><td class="nome">' + esc(n) + '</td><td class="num" data-rot="profissionais">' + s.p + '</td><td class="bar">' + barra(pct(s.e, s.o)) + '</td><td class="num" data-rot="com tudo em dia">' + s.c + '</td></tr>'; }).join('') +
+      '</tbody></table></div></section>' +
+      '<section class="card bloco"><h2>Por treinamento</h2><div style="overflow-x:auto"><table class="tabela ind"><thead><tr><th>Treinamento</th><th>Em dia</th><th class="num">Avaliações</th><th class="num">Nota média</th></tr></thead><tbody>' +
+        Object.keys(porT).sort().map(function (c) {
+          var x = porT[c], t = titulos[c] || {};
+          return '<tr><td class="nome"><a href="#/t/' + encodeURIComponent(c) + '">' + esc(c) + '</a> ' + esc(t.titulo || '') + (x.d ? '<br><small class="sub">' + x.d + ' com versão anterior ou vencida</small>' : '') + '</td>' +
+            '<td class="bar">' + barra(pct(x.e, x.o)) + '</td><td class="num" data-rot="avaliações">' + esc(t.avaliacoes || 0) + '</td><td class="num" data-rot="nota média">' + (t.notaMedia == null ? '–' : esc(t.notaMedia) + '%') + '</td></tr>';
+        }).join('') +
+      '</tbody></table></div></section>' +
+      '<section class="card bloco"><h2>Avaliações por mês</h2><div class="meses">' + IND.meses.map(function (m) {
+        return '<div class="mes"><div class="col" title="' + m.avaliacoes + ' avaliações, ' + m.aprovacoes + ' aprovações"><i class="av" style="height:' + pct(m.avaliacoes, maxM) + '%"></i><i class="ap" style="height:' + pct(m.aprovacoes, maxM) + '%"></i></div><b>' + m.avaliacoes + '</b><small>' + nomeMes(m.mes) + '</small></div>';
+      }).join('') + '</div><p class="legenda"><span class="lg av"></span> avaliações <span class="lg ap"></span> aprovações</p></section>' +
+      '<p class="mini sub">Em dia = aprovado na versão atual do POP há menos de 12 meses. Setores com menos de ' + esc(IND.grupoMinimo) + ' profissionais aparecem juntos em "Outros setores" para não identificar ninguém. Atualizado em ' + esc(dataBR(IND.atualizadoEm)) + ' às ' + esc(String(IND.atualizadoEm).slice(11, 16)) + '.</p>';
+  }
+
   function pBiblioteca() {
     var id = encodeURIComponent(C.pastaBiblioteca || '');
     return '<h1>Biblioteca de documentos</h1><p class="sub">POPs, protocolos, rotinas e impressos em vigor no HOSPESC, sempre na versão mais recente.</p>' +
@@ -254,10 +401,12 @@
     else if (p[0] === 't') { html = pTreino(p[1]); ativo = 'trilhas'; }
     else if (p[0] === 'minha') { if (p[1]) gravar('categoria', p[1]); html = pMinha(); ativo = 'minha'; }
     else if (p[0] === 'biblioteca') { html = pBiblioteca(); ativo = 'biblioteca'; }
+    else if (p[0] === 'indicadores') { html = pIndicadores(); ativo = 'indicadores'; }
     else html = pNaoEncontrado();
     main.innerHTML = html;
     document.querySelectorAll('[data-rota]').forEach(function (a) { a.classList.toggle('ativo', a.getAttribute('data-rota') === ativo); });
     window.scrollTo(0, 0);
+    if (p[0] === 'indicadores') carregarIndicadores();
     var h1 = main.querySelector('h1'); document.title = (h1 ? h1.textContent + ' – ' : '') + 'Educação Permanente HOSPESC';
   }
 
@@ -293,7 +442,7 @@
 
   /* ---------- eventos ---------- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-acao],[data-cat],.flip,#abrirBusca,#fecharBusca,.busca-res a');
+    var el = e.target.closest('[data-acao],[data-cat],[data-indcat],.flip,#abrirBusca,#fecharBusca,.busca-res a');
     if (!el) return;
     if (el.id === 'abrirBusca' || el.getAttribute('data-acao') === 'busca') { abrirBusca(); return; }
     if (el.id === 'fecharBusca') { dlg.close(); return; }
@@ -303,11 +452,14 @@
       if (location.hash === '#/minha') rota(); else location.hash = '#/minha';
       return;
     }
+    if (el.hasAttribute('data-indcat')) { gravar('ind-cat', el.getAttribute('data-indcat')); renderIndicadores(); return; }
     if (el.classList.contains('flip')) { el.classList.toggle('virado'); el.setAttribute('aria-pressed', el.classList.contains('virado')); return; }
     var a = el.getAttribute('data-acao');
     if (a === 'concluir') {
       var cod = el.getAttribute('data-cod'), v = !feito(cod); marcar(cod, v);
       toast(v ? 'Marcado como concluído neste aparelho' : 'Marcação removida'); rota();
+    } else if (a === 'avaliar') {
+      abrirAvaliacao(el.getAttribute('data-cod'));
     } else if (a === 'quiz-aqui') {
       var area = document.getElementById('quiz-area'), u = url(el.getAttribute('data-url'));
       if (!u) return;
@@ -324,6 +476,13 @@
     if (el.checked) m[el.getAttribute('data-i')] = 1; else delete m[el.getAttribute('data-i')];
     gravar(k, m);
   });
+  document.addEventListener('submit', function (e) {
+    var f = e.target, tipo = f.getAttribute && f.getAttribute('data-form');
+    if (!tipo) return;
+    e.preventDefault();
+    if (tipo === 'ident') enviarIdent(f);
+    else if (tipo === 'respostas') enviarRespostas(f);
+  });
   campo.addEventListener('input', function () { mostrarBusca(campo.value); });
   document.addEventListener('keydown', function (e) {
     if ((e.key === '/' || (e.key === 'k' && (e.ctrlKey || e.metaKey))) && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); abrirBusca(); }
@@ -338,6 +497,16 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () { /* sem modo offline */ });
   }
-  carregar().then(function (d) { normalizar(d); rota(); })
+  carregar().then(function (d) {
+    normalizar(d); rota();
+    carregarQuizOnline().then(function () {
+      var cq = document.getElementById('card-quiz'), m = (location.hash || '').match(/^#\/t\/(.+)$/);
+      if (!cq || !m) return;
+      var t = D.treinamentos.filter(function (x) { return x.codigo === decodeURIComponent(m[1]); })[0];
+      if (!t) return;
+      cq.innerHTML = cardQuiz(t);
+      var cm = document.getElementById('card-marcar'); if (cm) cm.hidden = !!quizOnline[t.codigo];
+    });
+  })
     .catch(function () { main.innerHTML = '<div class="card vazio"><h2>Não foi possível carregar o conteúdo</h2><p>Verifique a conexão e tente novamente.</p></div>'; });
 })();

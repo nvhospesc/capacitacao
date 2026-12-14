@@ -10,17 +10,18 @@ Site de capacitação nos protocolos do Hospital dos Pescadores (NSP · CCIH · 
 4. Em Settings > Pages, escolha "Deploy from a branch", branch `main`, pasta `/ (root)` e salve.
 5. Em 1 a 2 minutos o site fica em `https://<usuario>.github.io/capacitacao/`.
 
-## Atualizar o conteúdo (sem programar)
+## Conteúdo dos treinamentos
 
-O conteúdo vem da planilha **Conteúdo do site – NEP** (Google Planilhas):
+O conteúdo fica no arquivo `dados/conteudo.json` (trilhas, treinamentos, pontos-chave, passo a passo, casos e consulta rápida). O site não depende de planilha. Para mudar um texto, edite esse arquivo no GitHub (ícone de lápis) e salve: o site atualiza em 1 a 2 minutos.
 
-1. Na planilha: Arquivo > Compartilhar > Publicar na web. Publique as abas **Trilhas**, **Treinamentos** e **Categorias**, cada uma no formato **CSV**.
-2. Copie os três links e cole em `config.js`, nos campos `trilhas`, `treinamentos` e `categorias` (no GitHub, abra o arquivo e clique no lápis para editar).
-3. Daí em diante, basta editar a planilha. O site mostra as mudanças em até 5 minutos.
+## Avaliações e indicadores
 
-Enquanto os links estiverem vazios, o site usa o arquivo `dados/conteudo.json`.
+- Cada treinamento ativo tem uma **avaliação no próprio site**. O profissional se identifica com **COREN e nome completo**, responde às questões e vê a correção comentada. O resultado é o registro oficial.
+- A página **Indicadores** (`#/indicadores`) mostra o percentual em dia por setor, por categoria e por treinamento, sem nomes.
+- O **Painel do NEP** (`nep.html`, com login) traz a lista nominal por setor, as avaliações a conferir, o registro de treinamento presencial e o cadastro da equipe.
+- Os registros ficam num banco de dados gratuito (Supabase). Para configurar, veja `supabase/LEIA-ME.md`.
 
-**Nunca coloque dados de profissionais nessa planilha:** ela é pública. O registro de quem fez cada treinamento fica na planilha privada **Controle de Capacitação – NEP**, alimentada pelos quizzes do Google Forms.
+**Nunca publique dados de profissionais ou o gabarito no GitHub:** este repositório é público. A equipe e as questões vão direto para o banco, pelo arquivo `dados_privados.sql` que fica só com o NEP.
 
 ## Biblioteca
 
@@ -32,6 +33,7 @@ A página Biblioteca mostra a pasta do Drive **PROTOCOLOS E ROTINAS** (ID em `co
 - Uma trilha: `.../capacitacao/#/trilha/iras`
 - Um treinamento: `.../capacitacao/#/t/IRAS-01`
 - Trilha de uma categoria: `.../capacitacao/#/minha/Técnico(a) de enfermagem`
+- Indicadores: `.../capacitacao/#/indicadores`
 - Biblioteca: `.../capacitacao/#/biblioteca`
 
 ## Urgência e Emergência (pasta `urgencia/`)
