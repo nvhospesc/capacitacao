@@ -11,8 +11,8 @@ window.CONFIG = {
   // Copie de Supabase > Project Settings > API: "Project URL" e a chave "anon public".
   // Enquanto estiverem vazios, o site funciona sem avaliação online e sem indicadores.
   supabase: {
-    url: '',
-    chave: ''
+    url: 'https://icxajdadgutfnrrlzkqp.supabase.co',
+    chave: 'sb_publishable_jPSi0QTkOYnmlq6U7OeqFA_pY3R_snX'
   },
 
   // O conteúdo dos treinamentos fica em dados/conteudo.json (não depende de planilha).
