@@ -16,8 +16,10 @@ O conteúdo fica no arquivo `dados/conteudo.json` (trilhas, treinamentos, pontos
 
 ## Avaliações e indicadores
 
-- Cada treinamento ativo tem uma **avaliação no próprio site**. O profissional se identifica com **COREN e nome completo**, responde às questões e vê a correção comentada. O resultado é o registro oficial.
-- A página **Indicadores** (`#/indicadores`) mostra o percentual em dia por setor, por categoria e por treinamento, sem nomes.
+- Ao abrir o site, o profissional se **identifica pelo COREN** (se o número não bater, pelo nome completo) e vai para a **trilha do momento** escolhida pelo NEP, vendo o que já fez e o que falta.
+- Cada treinamento ativo tem uma **avaliação no próprio site**, com correção comentada. O resultado é o registro oficial.
+- Capacitações feitas **fora do site** (presenciais, palestras, simulações) são registradas no painel por setor e entram na frequência e nas horas de capacitação.
+- A página **Indicadores** (`#/indicadores`) mostra o percentual em dia e a frequência em capacitações por setor, por categoria e por treinamento, sem nomes.
 - O **Painel do NEP** (`nep.html`, com login) traz a lista nominal por setor, as avaliações a conferir, o registro de treinamento presencial e o cadastro da equipe.
 - Os registros ficam num banco de dados gratuito (Supabase). Para configurar, veja `supabase/LEIA-ME.md`.
 

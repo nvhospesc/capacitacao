@@ -89,19 +89,21 @@
     estado = { sit: null, equipe: null, pend: null, treinos: estado.treinos };
     abrir();
   }
-  function abaAtual() { var h = (location.hash || '#situacao').slice(1); return ['situacao', 'conferir', 'presencial', 'equipe'].indexOf(h) >= 0 ? h : 'situacao'; }
+  var ABAS = ['situacao', 'conferir', 'capacitacoes', 'trilha', 'equipe'];
+  function abaAtual() { var h = (location.hash || '#situacao').slice(1); if (h === 'presencial') h = 'capacitacoes'; return ABAS.indexOf(h) >= 0 ? h : 'situacao'; }
   function abrir() {
     if (!sessao()) return telaLogin();
     var a = abaAtual();
     document.querySelectorAll('[data-aba]').forEach(function (x) { x.classList.toggle('ativo', x.getAttribute('data-aba') === a); });
     main.innerHTML = '<div class="carregando">Carregando…</div>';
-    ({ situacao: abaSituacao, conferir: abaConferir, presencial: abaPresencial, equipe: abaEquipe })[a]();
+    ({ situacao: abaSituacao, conferir: abaConferir, capacitacoes: abaCapacitacoes, trilha: abaTrilha, equipe: abaEquipe })[a]();
   }
   function falha(e) { if (e.message !== 'sessão') main.innerHTML = '<div class="card vazio"><h2>Não foi possível carregar</h2><p>' + esc(e.message) + '</p></div>'; }
   function treinos() {
     if (estado.treinos) return Promise.resolve(estado.treinos);
     return fetch('dados/conteudo.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       estado.treinos = d.treinamentos.map(function (t) { return { codigo: t.codigo, titulo: t.titulo, ativo: String(t.status).toLowerCase() === 'ativo' }; });
+      estado.trilhas = d.trilhas;
       return estado.treinos;
     });
   }
@@ -118,10 +120,12 @@
   /* ---------- Situação: matriz por setor ---------- */
   var filtroS = { setor: '', categoria: '', situacao: '', busca: '' };
   function abaSituacao() {
-    (estado.sit ? Promise.resolve(estado.sit) : rpc('admin_situacao')).then(function (rows) {
-      estado.sit = rows; desenharSituacao();
+    Promise.all([estado.sit ? Promise.resolve(estado.sit) : rpc('admin_situacao'),
+      estado.horas ? Promise.resolve(estado.horas) : rpc('admin_horas').catch(function () { return []; })]).then(function (r) {
+      estado.sit = r[0]; estado.horas = {}; (r[1] || []).forEach(function (h) { estado.horas[h.equipe_id] = h; }); desenharSituacao();
     }).catch(falha);
   }
+  function horasDe(id) { var h = estado.horas && estado.horas[id]; return h ? String(h.horas).replace('.', ',').replace(/,0$/, '') : '0'; }
   function desenharSituacao() {
     var rows = estado.sit || [];
     var codigos = unicos(rows, 'codigo');
@@ -151,16 +155,16 @@
       '<p class="resumo"><b>' + vis.length + '</b> profissionais · <b>' + (tot ? Math.round(ok * 100 / tot) : 0) + '%</b> das obrigações em dia (' + ok + ' de ' + tot + ') · ' +
         '<span class="st ok">✓</span> em dia <span class="st pend">–</span> pendente <span class="st ant">↻</span> versão anterior ou vencido</p>' +
       '<div class="card matriz-wrap"><table class="tabela matriz"><thead><tr><th>Profissional</th>' +
-        codigos.map(function (c) { return '<th class="c">' + esc(c) + '</th>'; }).join('') + '<th class="num">Em dia</th></tr></thead><tbody>' +
+        codigos.map(function (c) { return '<th class="c">' + esc(c) + '</th>'; }).join('') + '<th class="num">Em dia</th><th class="num" title="Horas de capacitação nos últimos 12 meses">Horas</th></tr></thead><tbody>' +
         vis.map(function (p) {
           var cab = '';
-          if (p.setor !== setorAnt) { setorAnt = p.setor; cab = '<tr class="grupo"><td colspan="' + (codigos.length + 2) + '">' + esc(p.setor) + '</td></tr>'; }
+          if (p.setor !== setorAnt) { setorAnt = p.setor; cab = '<tr class="grupo"><td colspan="' + (codigos.length + 3) + '">' + esc(p.setor) + '</td></tr>'; }
           return cab + '<tr><td><strong>' + esc(p.nome) + '</strong><small>' + esc(p.categoria) + (p.coren ? ' · COREN ' + esc(p.coren) : ' · sem COREN') + '</small></td>' +
             codigos.map(function (c) {
               var r = p.st[c]; if (!r) return '<td class="c na">·</td>';
               var ic = icone[r.situacao] || ['pend', '?'];
               return '<td class="c"><span class="st ' + ic[0] + '" title="' + esc(r.situacao + (r.data_aprovacao ? ' – ' + dataBR(r.data_aprovacao) : '')) + '">' + ic[1] + '</span></td>';
-            }).join('') + '<td class="num">' + p.ok + '/' + p.tot + '</td></tr>';
+            }).join('') + '<td class="num">' + p.ok + '/' + p.tot + '</td><td class="num">' + horasDe(p.id) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     main.querySelectorAll('[data-f]').forEach(function (el) {
       el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', function () {
@@ -171,11 +175,11 @@
       });
     });
     document.getElementById('csv').addEventListener('click', function () {
-      var l = [['Setor', 'Categoria', 'Nome', 'Matrícula', 'COREN'].concat(codigos).concat(['Em dia', 'Obrigações'])];
+      var l = [['Setor', 'Categoria', 'Nome', 'Matrícula', 'COREN'].concat(codigos).concat(['Em dia', 'Obrigações', 'Horas de capacitação (12 meses)', 'Capacitações (12 meses)'])];
       vis.forEach(function (p) {
         l.push([p.setor, p.categoria, p.nome, p.matricula, p.coren].concat(codigos.map(function (c) {
           var r = p.st[c]; return r ? r.situacao + (r.data_aprovacao ? ' (' + dataBR(r.data_aprovacao) + ')' : '') : 'Não se aplica';
-        })).concat([p.ok, p.tot]));
+        })).concat([p.ok, p.tot, horasDe(p.id), (estado.horas[p.id] || {}).capacitacoes || 0]));
       });
       baixarCSV('situacao-capacitacao-' + new Date().toISOString().slice(0, 10) + '.csv', l);
     });
@@ -185,10 +189,20 @@
   function carregarEquipe() { return estado.equipe ? Promise.resolve(estado.equipe) : rpc('admin_equipe').then(function (e) { estado.equipe = e; return e; }); }
   function rotuloPessoa(p) { return p.nome + ' · ' + (p.coren ? 'COREN ' + p.coren : 'sem COREN') + ' · ' + p.setor; }
   function abaConferir() {
-    Promise.all([rpc('admin_registros', { p_so_pendentes: true }), carregarEquipe()]).then(function (r) {
-      var pend = r[0], eq = r[1].filter(function (p) { return p.ativo; });
-      if (!pend.length) { main.innerHTML = '<h1>A conferir</h1><div class="card vazio"><h2>Nada a conferir</h2><p>Todas as avaliações estão ligadas a um profissional da equipe.</p></div>'; return; }
-      main.innerHTML = '<h1>A conferir</h1><p class="sub">Avaliações em que o COREN não foi encontrado ou o nome não conferiu. Escolha o profissional certo para que contem nos indicadores. Se a pessoa não está na lista, cadastre-a na aba Equipe.</p>' +
+    Promise.all([rpc('admin_registros', { p_so_pendentes: true }), carregarEquipe(), rpc('admin_divergencias').catch(function () { return []; })]).then(function (r) {
+      var pend = r[0], eq = r[1].filter(function (p) { return p.ativo; }), div = r[2] || [];
+      var htmlDiv = div.length ? '<h2 style="margin-top:8px">COREN diferente do cadastro</h2><p class="sub">Profissionais que entraram no site pelo nome porque o COREN digitado não bateu com a lista. Confira e atualize o cadastro se o número informado estiver certo.</p>' +
+        '<div class="card matriz-wrap" style="margin-bottom:24px"><table class="tabela"><thead><tr><th>Data</th><th>Profissional</th><th>COREN no cadastro</th><th>COREN digitado</th><th></th></tr></thead><tbody>' +
+        div.map(function (d) {
+          return '<tr data-div="' + esc(d.id) + '"><td>' + esc(dataBR(d.criadoEm)) + '</td><td>' + esc(d.nome) + '<small>' + esc(d.categoria) + ' · ' + esc(d.setor) + '</small></td>' +
+            '<td>' + esc(d.corenCadastro || '–') + '</td><td><b>' + esc(d.corenInformado) + '</b></td>' +
+            '<td class="ligar"><button class="btn btn-pri" data-res="1">Usar o digitado</button><button class="btn btn-sec" data-res="0">Ignorar</button></td></tr>';
+        }).join('') + '</tbody></table></div>' : '';
+      if (!pend.length) {
+        main.innerHTML = '<h1>A conferir</h1>' + htmlDiv + '<div class="card vazio"><h2>Nenhuma avaliação a conferir</h2><p>Todas as avaliações estão ligadas a um profissional da equipe.</p></div>';
+        ligarDivergencias(); return;
+      }
+      main.innerHTML = '<h1>A conferir</h1>' + htmlDiv + '<h2>Avaliações sem profissional</h2><p class="sub">Avaliações em que o COREN não foi encontrado ou o nome não conferiu. Escolha o profissional certo para que contem nos indicadores. Se a pessoa não está na lista, cadastre-a na aba Equipe.</p>' +
         '<datalist id="pessoas">' + eq.map(function (p) { return '<option value="' + esc(rotuloPessoa(p)) + '">'; }).join('') + '</datalist>' +
         '<div class="card matriz-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Treinamento</th><th>Informado</th><th>Situação</th><th>Ligar a</th></tr></thead><tbody>' +
         pend.map(function (g) {
@@ -207,46 +221,120 @@
           }).catch(function (e) { bt.disabled = false; toast(e.message); });
         });
       });
+      ligarDivergencias();
     }).catch(falha);
   }
+  function ligarDivergencias() {
+    main.querySelectorAll('tr[data-div] button').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        var tr = bt.closest('tr'), usar = bt.getAttribute('data-res') === '1';
+        tr.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        rpc('admin_resolver_divergencia', { p_id: Number(tr.getAttribute('data-div')), p_atualizar: usar }).then(function () {
+          estado.equipe = null; estado.sit = null; tr.remove(); toast(usar ? 'COREN atualizado no cadastro.' : 'Aviso arquivado.');
+        }).catch(function (e) { tr.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); toast(e.message); });
+      });
+    });
+  }
 
-  /* ---------- Presencial ---------- */
-  function abaPresencial() {
-    Promise.all([carregarEquipe(), treinos()]).then(function (r) {
-      var eq = r[0].filter(function (p) { return p.ativo; }), tr = r[1];
+  /* ---------- Capacitações feitas fora do site ---------- */
+  function abaCapacitacoes() {
+    Promise.all([carregarEquipe(), treinos(), rpc('admin_capacitacoes').catch(function () { return null; })]).then(function (r) {
+      var eq = r[0].filter(function (p) { return p.ativo; }), tr = r[1], lista = r[2];
+      if (lista === null) { main.innerHTML = '<div class="card vazio"><h2>Falta atualizar o banco</h2><p>Rode o arquivo supabase/03_identificacao_capacitacoes.sql no SQL Editor do Supabase.</p></div>'; return; }
       var setores = unicos(eq, 'setor');
-      main.innerHTML = '<h1>Treinamento presencial</h1><p class="sub">Registre quem participou de um treinamento presencial. Conta como "em dia" na versão atual do POP.</p>' +
-        '<form class="card bloco presencial" id="fPres">' +
-          '<div class="filtros"><label>Treinamento<select name="codigo" required><option value="">Escolha…</option>' +
-            tr.map(function (t) { return '<option value="' + esc(t.codigo) + '">' + esc(t.codigo + ' – ' + t.titulo) + (t.ativo ? '' : ' (em preparação)') + '</option>'; }).join('') +
-          '</select></label><label>Data<input type="date" name="data" required value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
-          '<label>Buscar<input type="search" id="bPres" placeholder="Nome"></label></div>' +
-          setores.map(function (s) {
-            var ps = eq.filter(function (p) { return p.setor === s; });
-            return '<fieldset class="setor-grupo"><legend><label><input type="checkbox" data-todos="' + esc(s) + '"> ' + esc(s) + ' (' + ps.length + ')</label></legend><div class="pessoas">' +
-              ps.map(function (p) { return '<label data-nome="' + esc(semAcento(p.nome)) + '"><input type="checkbox" name="p" value="' + esc(p.id) + '" data-setor="' + esc(s) + '"> ' + esc(p.nome) + ' <small>' + esc(p.categoria) + '</small></label>'; }).join('') +
+      var hoje = new Date().toISOString().slice(0, 10);
+      main.innerHTML = '<h1>Capacitações</h1><p class="sub">Registre capacitações feitas fora do site (presenciais, palestras, simulações, cursos externos). Elas contam na frequência e nas horas de capacitação. Se cobrirem um treinamento do catálogo, também contam como "em dia".</p>' +
+        '<form class="card bloco presencial" id="fCap">' +
+          '<div class="filtros sem-borda">' +
+            '<label class="largo">Título<input name="titulo" required placeholder="Ex.: Simulação realística de PCR"></label>' +
+            '<label>Data<input type="date" name="data" required value="' + hoje + '"></label>' +
+            '<label>Carga horária (h)<input type="number" name="carga" min="0.5" step="0.5" value="1" required style="width:110px"></label>' +
+            '<label>Modalidade<select name="modalidade"><option>Presencial</option><option>Online</option><option>Simulação</option><option>Palestra</option><option>Curso externo</option></select></label>' +
+            '<label class="largo">Instrutor / local<input name="instrutor" placeholder="Ex.: NEP – auditório"></label>' +
+            '<label class="largo">Cumpre um treinamento do catálogo? (opcional)<select name="codigo"><option value="">Não</option>' +
+              tr.map(function (t) { return '<option value="' + esc(t.codigo) + '">' + esc(t.codigo + ' – ' + t.titulo) + '</option>'; }).join('') + '</select></label>' +
+          '</div>' +
+          '<h3>Setores treinados</h3><p class="sub">Marque os setores: todos os profissionais deles entram na lista abaixo. Depois desmarque quem faltou.</p>' +
+          '<div class="chips">' + setores.map(function (s2) { return '<label class="chip-check"><input type="checkbox" data-setor-cap="' + esc(s2) + '"> ' + esc(s2) + '</label>'; }).join('') + '</div>' +
+          '<div class="filtros sem-borda"><label>Buscar participante<input type="search" id="bCap" placeholder="Nome"></label></div>' +
+          setores.map(function (s2) {
+            var ps = eq.filter(function (p) { return p.setor === s2; });
+            return '<fieldset class="setor-grupo" data-grupo="' + esc(s2) + '"><legend>' + esc(s2) + ' (' + ps.length + ')</legend><div class="pessoas">' +
+              ps.map(function (p) { return '<label data-nome="' + esc(semAcento(p.nome)) + '"><input type="checkbox" name="p" value="' + esc(p.id) + '" data-setor="' + esc(s2) + '"> ' + esc(p.nome) + ' <small>' + esc(p.categoria) + '</small></label>'; }).join('') +
               '</div></fieldset>';
           }).join('') +
-          '<p class="resumo" id="nPres">0 selecionados</p><button class="btn btn-pri" type="submit">Registrar presença</button></form>';
-      var f = document.getElementById('fPres');
-      function contar() { document.getElementById('nPres').textContent = f.querySelectorAll('input[name=p]:checked').length + ' selecionados'; }
+          '<p class="resumo" id="nCap">0 participantes</p><button class="btn btn-pri" type="submit">Registrar capacitação</button></form>' +
+        '<h2 style="margin-top:28px">Capacitações registradas</h2>' +
+        (lista.length ? '<div class="card matriz-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Capacitação</th><th class="num">Horas</th><th class="num">Participantes</th><th>Setores</th><th></th></tr></thead><tbody>' +
+          lista.map(function (c) {
+            return '<tr data-cap="' + esc(c.id) + '"><td>' + esc(dataBR(c.data)) + '</td><td><strong>' + esc(c.titulo) + '</strong><small>' + esc(c.modalidade) + (c.instrutor ? ' · ' + esc(c.instrutor) : '') + (c.codigo ? ' · cumpre ' + esc(c.codigo) : '') + '</small></td>' +
+              '<td class="num">' + esc(String(c.carga_horaria).replace('.', ',').replace(/,0$/, '')) + '</td><td class="num">' + esc(c.participantes) + '</td><td>' + esc((c.setores || []).join(', ')) + '</td>' +
+              '<td><button class="btn btn-sec" data-excluir="1" style="width:auto;padding:6px 10px">Excluir</button></td></tr>';
+          }).join('') + '</tbody></table></div>' : '<div class="card vazio"><p>Nenhuma capacitação registrada ainda.</p></div>');
+      var f = document.getElementById('fCap');
+      function contar() { document.getElementById('nCap').textContent = f.querySelectorAll('input[name=p]:checked').length + ' participantes'; }
+      function mostrarGrupos() {
+        var marcados = [].map.call(f.querySelectorAll('[data-setor-cap]:checked'), function (c) { return c.getAttribute('data-setor-cap'); });
+        f.querySelectorAll('fieldset[data-grupo]').forEach(function (fs) {
+          var tem = fs.querySelector('input[name=p]:checked');
+          fs.hidden = marcados.indexOf(fs.getAttribute('data-grupo')) < 0 && !tem && !document.getElementById('bCap').value;
+        });
+      }
       f.addEventListener('change', function (e) {
-        var s = e.target.getAttribute('data-todos');
-        if (s !== null) f.querySelectorAll('input[name=p][data-setor="' + s.replace(/"/g, '\\"') + '"]').forEach(function (c) { if (!c.closest('label').hidden) c.checked = e.target.checked; });
-        contar();
+        var s2 = e.target.getAttribute('data-setor-cap');
+        if (s2 !== null) f.querySelectorAll('input[name=p]').forEach(function (c) { if (c.getAttribute('data-setor') === s2) c.checked = e.target.checked; });
+        contar(); mostrarGrupos();
       });
-      document.getElementById('bPres').addEventListener('input', function (e) {
+      document.getElementById('bCap').addEventListener('input', function (e) {
         var b = semAcento(e.target.value);
         f.querySelectorAll('label[data-nome]').forEach(function (l) { l.hidden = !!b && l.getAttribute('data-nome').indexOf(b) < 0; });
+        mostrarGrupos();
       });
+      mostrarGrupos();
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var ids = [].map.call(f.querySelectorAll('input[name=p]:checked'), function (c) { return Number(c.value); });
-        if (!f.codigo.value || !ids.length) { toast('Escolha o treinamento e pelo menos uma pessoa.'); return; }
+        var sets = [].map.call(f.querySelectorAll('[data-setor-cap]:checked'), function (c) { return c.getAttribute('data-setor-cap'); });
+        if (!ids.length) { toast('Marque pelo menos um participante.'); return; }
         var bt = f.querySelector('button[type=submit]'); bt.disabled = true;
-        rpc('admin_presencial', { p_codigo: f.codigo.value, p_equipe: ids, p_data: f.data.value }).then(function (n) {
-          estado.sit = null; toast(n + ' presenças registradas.');
-          f.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.checked = false; }); contar(); bt.disabled = false;
+        rpc('admin_registrar_capacitacao', {
+          p_titulo: f.titulo.value, p_data: f.data.value, p_carga: Number(f.carga.value), p_modalidade: f.modalidade.value,
+          p_instrutor: f.instrutor.value, p_codigo: f.codigo.value, p_setores: sets, p_equipe: ids
+        }).then(function (r) {
+          estado.sit = null; estado.horas = null; toast('Capacitação registrada com ' + r.participantes + ' participantes.'); abaCapacitacoes();
+        }).catch(function (err) { bt.disabled = false; toast(err.message); });
+      });
+      main.querySelectorAll('[data-excluir]').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          var tr = bt.closest('tr');
+          if (bt.getAttribute('data-confirmar') !== '1') { bt.setAttribute('data-confirmar', '1'); bt.textContent = 'Confirmar exclusão'; return; }
+          bt.disabled = true;
+          rpc('admin_excluir_capacitacao', { p_id: Number(tr.getAttribute('data-cap')) }).then(function () {
+            estado.sit = null; estado.horas = null; tr.remove(); toast('Capacitação excluída.');
+          }).catch(function (err) { bt.disabled = false; toast(err.message); });
+        });
+      });
+    }).catch(falha);
+  }
+
+  /* ---------- Trilha ativa ---------- */
+  function abaTrilha() {
+    Promise.all([treinos(), rpc('admin_config').catch(function () { return null; })]).then(function (r) {
+      var cfg = r[1];
+      if (cfg === null) { main.innerHTML = '<div class="card vazio"><h2>Falta atualizar o banco</h2><p>Rode o arquivo supabase/03_identificacao_capacitacoes.sql no SQL Editor do Supabase.</p></div>'; return; }
+      var ta = cfg.trilha_ativa || {};
+      main.innerHTML = '<h1>Trilha ativa</h1><p class="sub">A trilha escolhida aparece em destaque na página inicial. Quem se identifica com o COREN é levado direto para ela, com o que já fez e o que falta.</p>' +
+        '<form class="card bloco" id="fTrilha" style="max-width:640px"><div class="filtros sem-borda" style="flex-direction:column;align-items:stretch">' +
+          '<label>Trilha<select name="trilha"><option value="">Nenhuma (sem destaque)</option>' +
+            estado.trilhas.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === ta.trilha ? ' selected' : '') + '>' + esc(t.titulo) + '</option>'; }).join('') + '</select></label>' +
+          '<label>Mensagem para a equipe (opcional)<input name="mensagem" maxlength="160" value="' + esc(ta.mensagem || '') + '" placeholder="Ex.: Campanha de segurança do paciente de dezembro"></label>' +
+          '<label>Válida até (opcional)<input type="date" name="ate" value="' + esc(ta.ate || '') + '"></label>' +
+        '</div><button class="btn btn-pri" type="submit" style="width:auto">Salvar</button></form>';
+      document.getElementById('fTrilha').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = e.target, bt = f.querySelector('button'); bt.disabled = true;
+        rpc('admin_definir_trilha', { p_trilha: f.trilha.value, p_mensagem: f.mensagem.value, p_ate: f.ate.value || null }).then(function () {
+          bt.disabled = false; toast(f.trilha.value ? 'Trilha ativa salva.' : 'Destaque removido.');
         }).catch(function (err) { bt.disabled = false; toast(err.message); });
       });
     }).catch(falha);
