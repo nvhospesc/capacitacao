@@ -1,0 +1,326 @@
+{
+ "ano": 2027,
+ "kit": 205,
+ "acoes": [
+  {
+   "id": "jan-branco",
+   "data": "2027-01-13",
+   "quando": "13/01, qua",
+   "tema": "Janeiro Branco, saúde mental",
+   "publico": "E, U",
+   "dinamica": "Árvore dos sentimentos: cada um cola uma folha com o que ajuda a cuidar da mente",
+   "materiais": "Papel pardo, post-its em formato de folha, canetas",
+   "custo": 30
+  },
+  {
+   "id": "hanseniase",
+   "data": "2027-01-29",
+   "quando": "29/01, sex (dia mundial em 31/01)",
+   "tema": "Hanseníase",
+   "publico": "U",
+   "dinamica": "Mitos e verdades na sala de espera, com sinais de alerta",
+   "materiais": "50 folhetos, 2 placas (verdade e mito)",
+   "custo": 25
+  },
+  {
+   "id": "cancer",
+   "data": "2027-02-04",
+   "quando": "04/02, qui",
+   "tema": "Dia Mundial do Câncer",
+   "publico": "E, U",
+   "dinamica": "Semáforo dos hábitos: classificar cartões em protege, atenção e risco",
+   "materiais": "Cartões impressos, 3 círculos coloridos",
+   "custo": 20
+  },
+  {
+   "id": "rim",
+   "data": "2027-03-11",
+   "quando": "11/03, qui",
+   "tema": "Dia Mundial do Rim",
+   "publico": "E, U",
+   "dinamica": "Desafio da água e aferição de pressão",
+   "materiais": "Garrafas e copos, cartaz, aparelho de pressão do setor",
+   "custo": 20
+  },
+  {
+   "id": "tuberculose",
+   "data": "2027-03-24",
+   "quando": "24/03, qua",
+   "tema": "Dia Mundial da Tuberculose",
+   "publico": "U",
+   "dinamica": "Quiz relâmpago sobre tosse por 3 semanas ou mais",
+   "materiais": "Perguntas impressas, folhetos",
+   "custo": 20
+  },
+  {
+   "id": "abril-seguranca",
+   "data": "2027-04-01",
+   "quando": "01/04, qui",
+   "tema": "Abril pela Segurança do Paciente",
+   "publico": "E",
+   "dinamica": "Caça ao erro: leito montado com falhas para a equipe achar em 5 min",
+   "materiais": "Leito ou maca, identificação fictícia, frascos vazios, ficha de respostas",
+   "custo": 30
+  },
+  {
+   "id": "saude",
+   "data": "2027-04-07",
+   "quando": "07/04, qua",
+   "tema": "Dia Mundial da Saúde",
+   "publico": "E, U",
+   "dinamica": "Circuito do autocuidado: pressão, alongamento e orientação",
+   "materiais": "Aparelho de pressão, folhetos, fita para o circuito",
+   "custo": 25
+  },
+  {
+   "id": "hipertensao",
+   "data": "2027-04-26",
+   "quando": "26/04, seg",
+   "tema": "Hipertensão",
+   "publico": "U",
+   "dinamica": "Sal escondido: mostrar o sal de alimentos comuns em saquinhos",
+   "materiais": "Embalagens vazias, saquinhos, sal",
+   "custo": 15
+  },
+  {
+   "id": "maos",
+   "data": "2027-05-05",
+   "quando": "05/05, qua",
+   "tema": "Higiene das mãos",
+   "publico": "E, U",
+   "dinamica": "Mão que brilha: passar gel fluorescente, lavar e conferir na luz negra",
+   "materiais": "2 lanternas UV, gel fluorescente, caixa escura de papelão",
+   "custo": 130
+  },
+  {
+   "id": "enfermagem",
+   "data": "2027-05-12",
+   "quando": "12/05 a 20/05",
+   "tema": "Semana da Enfermagem",
+   "publico": "E",
+   "dinamica": "Correio do reconhecimento e café coletivo",
+   "materiais": "Caixa, cartões, lanche simples",
+   "custo": 150
+  },
+  {
+   "id": "infeccao",
+   "data": "2027-05-14",
+   "quando": "14/05, sex (data em 15/05)",
+   "tema": "Controle de infecção hospitalar",
+   "publico": "E",
+   "dinamica": "Passa ou repassa sobre precauções, com a CCIH",
+   "materiais": "Cartões de perguntas, placas de precaução impressas",
+   "custo": 25
+  },
+  {
+   "id": "tabaco",
+   "data": "2027-05-31",
+   "quando": "31/05, seg",
+   "tema": "Dia sem Tabaco",
+   "publico": "U",
+   "dinamica": "Troque o cigarro por uma fruta, com conversa breve",
+   "materiais": "Frutas, folhetos",
+   "custo": 60
+  },
+  {
+   "id": "sangue",
+   "data": "2027-06-14",
+   "quando": "14/06, seg",
+   "tema": "Doador de sangue",
+   "publico": "E, U",
+   "dinamica": "Mural \"Eu doo\" e convite para doação no hemocentro",
+   "materiais": "Cartolina, corações de papel",
+   "custo": 20
+  },
+  {
+   "id": "quedas",
+   "data": "2027-06-24",
+   "quando": "24/06, qui",
+   "tema": "Prevenção de quedas",
+   "publico": "E, U",
+   "dinamica": "Circuito do risco em clima junino: achar o que faz cair",
+   "materiais": "Fita crepe, tapete, fios e chinelo como obstáculos",
+   "custo": 20
+  },
+  {
+   "id": "acidentes",
+   "data": "2027-07-27",
+   "quando": "27/07, ter",
+   "tema": "Prevenção de acidentes de trabalho",
+   "publico": "E",
+   "dinamica": "Descarte certo: separar cartões de resíduos nos recipientes corretos",
+   "materiais": "Cartões impressos, caixas rotuladas",
+   "custo": 20
+  },
+  {
+   "id": "hepatites",
+   "data": "2027-07-28",
+   "quando": "28/07, qua",
+   "tema": "Hepatites virais",
+   "publico": "E, U",
+   "dinamica": "Confira seu cartão: situação vacinal e quiz; testagem só se a Epidemiologia organizar",
+   "materiais": "Folhetos, perguntas impressas",
+   "custo": 20
+  },
+  {
+   "id": "amamentacao",
+   "data": "2027-08-02",
+   "quando": "02/08 a 06/08",
+   "tema": "Agosto Dourado, amamentação",
+   "publico": "E, U",
+   "dinamica": "Roda de conversa com acompanhantes sobre apoio a quem amamenta",
+   "materiais": "Laços dourados, folhetos",
+   "custo": 40
+  },
+  {
+   "id": "farmacia",
+   "data": "2027-08-05",
+   "quando": "05/08, qui",
+   "tema": "Saúde e farmácia",
+   "publico": "E",
+   "dinamica": "Parecido não é igual: separar medicamentos de nome ou embalagem semelhante",
+   "materiais": "Caixas vazias, etiquetas de alerta",
+   "custo": 10
+  },
+  {
+   "id": "setembro-amarelo",
+   "data": "2027-09-10",
+   "quando": "10/09, sex",
+   "tema": "Setembro Amarelo",
+   "publico": "E",
+   "dinamica": "Mural do cuidado e roda de escuta conduzida pela Psicologia",
+   "materiais": "Cartolina, fitas amarelas, contato do CVV (188)",
+   "custo": 40
+  },
+  {
+   "id": "sepse",
+   "data": "2027-09-13",
+   "quando": "13/09, seg",
+   "tema": "Dia Mundial da Sepse",
+   "publico": "E",
+   "dinamica": "Contra o relógio: casos curtos para reconhecer sinais e acionar a equipe",
+   "materiais": "Fichas de caso, cronômetro do celular",
+   "custo": 20
+  },
+  {
+   "id": "seguranca-paciente",
+   "data": "2027-09-17",
+   "quando": "17/09, sex",
+   "tema": "Dia Mundial da Segurança do Paciente",
+   "publico": "E",
+   "dinamica": "Gincana das 6 metas, uma estação por meta, com pontuação por setor",
+   "materiais": "Banners A3, fichas, material das estações, brindes",
+   "custo": 150
+  },
+  {
+   "id": "orgaos",
+   "data": "2027-09-27",
+   "quando": "27/09, seg",
+   "tema": "Doação de órgãos",
+   "publico": "E, U",
+   "dinamica": "Mitos e verdades e incentivo a conversar com a família",
+   "materiais": "Placas, folhetos",
+   "custo": 15
+  },
+  {
+   "id": "outubro-rosa",
+   "data": "2027-10-01",
+   "quando": "1ª quinzena de outubro",
+   "tema": "Outubro Rosa",
+   "publico": "E, U",
+   "dinamica": "Café rosa com conversa sobre rastreamento do câncer de mama",
+   "materiais": "Laços, folhetos, lanche simples",
+   "custo": 100
+  },
+  {
+   "id": "saude-mental",
+   "data": "2027-10-08",
+   "quando": "08/10, sex (data em 10/10)",
+   "tema": "Saúde mental",
+   "publico": "E",
+   "dinamica": "Pausa de 10 minutos: respiração e alongamento por setor",
+   "materiais": "Caixa de som ou celular, cartaz",
+   "custo": 30
+  },
+  {
+   "id": "lavar-maos",
+   "data": "2027-10-15",
+   "quando": "15/10, sex",
+   "tema": "Lavar as mãos",
+   "publico": "U",
+   "dinamica": "Repetir a mão que brilha com acompanhantes",
+   "materiais": "Kit UV de maio, reposição de gel",
+   "custo": 10
+  },
+  {
+   "id": "avc",
+   "data": "2027-10-29",
+   "quando": "29/10, sex",
+   "tema": "AVC",
+   "publico": "E, U",
+   "dinamica": "SAMU na prática: sorriso, abraço, música e urgência, em encenação curta",
+   "materiais": "Cartazes, fichas",
+   "custo": 20
+  },
+  {
+   "id": "novembro-azul",
+   "data": "2027-11-01",
+   "quando": "1ª quinzena de novembro",
+   "tema": "Novembro Azul",
+   "publico": "E, U",
+   "dinamica": "Roda de conversa para homens, com aferição de pressão",
+   "materiais": "Laços azuis, folhetos",
+   "custo": 50
+  },
+  {
+   "id": "diabetes",
+   "data": "2027-11-12",
+   "quando": "12/11, sex (data em 14/11)",
+   "tema": "Diabetes",
+   "publico": "U",
+   "dinamica": "Quanto açúcar tem: associar bebidas a saquinhos de açúcar",
+   "materiais": "Embalagens vazias, açúcar, saquinhos",
+   "custo": 20
+  },
+  {
+   "id": "lesao-pressao",
+   "data": "2027-11-18",
+   "quando": "18/11, qui (data a confirmar)",
+   "tema": "Prevenção de lesão por pressão",
+   "publico": "E, U",
+   "dinamica": "Relógio de decúbito: simular o reposicionamento e achar pontos de pressão",
+   "materiais": "Relógio de EVA, travesseiros, adesivos vermelhos",
+   "custo": 30
+  },
+  {
+   "id": "antimicrobianos",
+   "data": "2027-11-18",
+   "quando": "18/11 a 24/11",
+   "tema": "Resistência aos antimicrobianos",
+   "publico": "E",
+   "dinamica": "Quiz por turno sobre uso racional, com CCIH e Farmácia",
+   "materiais": "Perguntas impressas",
+   "custo": 20
+  },
+  {
+   "id": "aids",
+   "data": "2027-12-01",
+   "quando": "01/12, qua",
+   "tema": "Luta contra a Aids",
+   "publico": "E, U",
+   "dinamica": "Mural do laço vermelho com perguntas anônimas respondidas pela equipe",
+   "materiais": "Caixa, papel, laços",
+   "custo": 30
+  },
+  {
+   "id": "retrospectiva",
+   "data": "2027-12-06",
+   "quando": "2ª semana de dezembro",
+   "tema": "Retrospectiva do ano",
+   "publico": "E",
+   "dinamica": "Reconhecimento dos setores que mais participaram",
+   "materiais": "Certificados, brindes simples",
+   "custo": 80
+  }
+ ]
+}

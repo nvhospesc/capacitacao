@@ -34,3 +34,7 @@ O site guarda quem fez cada avaliação e calcula os indicadores num banco de da
 Ao abrir o site, o profissional digita o COREN. Se o número está na lista, ele confirma o nome e entra; o aparelho lembra dele até ele tocar em "Trocar profissional". Se o COREN não está na lista, o site pede o nome completo e procura na lista; quando acha, a diferença de COREN aparece em **A conferir** no painel para o NEP corrigir o cadastro.
 
 Sem o arquivo 03, a avaliação pede COREN e nome completo na hora: O banco procura o COREN na equipe e confere o primeiro nome e mais um sobrenome. Se conferir, o resultado conta na hora. Se não conferir, fica gravado em **A conferir** no painel, para o NEP ligar à pessoa certa. As questões chegam ao site sem o gabarito, e a correção é feita no banco. Os indicadores públicos mostram só números, e setores com menos de 3 profissionais aparecem juntos em "Outros setores".
+
+## Calendário da saúde no painel
+
+Rode o arquivo `04_calendario.sql` no SQL Editor do Supabase. Ele cria o registro das ações realizadas e das sugestões (só o NEP acessa). O conteúdo do calendário fica em `dados/calendario.json`.

@@ -371,3 +371,27 @@ fieldset[hidden]{display:none}
   .chip-eu{margin-left:0;flex:none;max-width:120px}
 }
 @media (max-width:420px){.marca-txt{display:none}}
+
+/* Painel do NEP: calendário da saúde */
+.cal-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cal-item{padding:16px;display:flex;flex-direction:column;gap:6px}
+.cal-item[hidden]{display:none}
+.cal-item h2{font-size:1.05rem;margin:0}
+.cal-item p{margin:0}
+.cal-item.feita{background:var(--verde-claro)}
+.cal-check{order:9;display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-weight:800;cursor:pointer}
+.cal-check input{width:22px;height:22px}
+.cal-quando{color:var(--txt-3);font-size:.82rem;font-weight:700}
+.cal-mat{color:var(--txt-2);font-size:.88rem}
+.cal-texto{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.85rem;margin-bottom:12px}
+.cal-texto textarea{font:inherit;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;background:var(--sup);color:var(--txt);resize:vertical}
+.cal-sug{margin-top:12px}
+.cal-sug p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cal-sug .btn{width:auto;padding:6px 10px}
+/* no celular o painel não tem barra inferior: as abas rolam na segunda linha do topo */
+@media (max-width:760px){
+  .painel-nep .topo-in{flex-wrap:wrap;height:auto}
+  .painel-nep .menu:not([hidden]){display:flex;order:3;flex:0 0 100%;overflow-x:auto;margin:0;padding-bottom:6px}
+  .painel-nep .menu a{white-space:nowrap}
+  .painel-nep .sair{margin-left:auto}
+}

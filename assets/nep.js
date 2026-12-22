@@ -89,14 +89,14 @@
     estado = { sit: null, equipe: null, pend: null, treinos: estado.treinos };
     abrir();
   }
-  var ABAS = ['situacao', 'conferir', 'capacitacoes', 'trilha', 'equipe'];
+  var ABAS = ['situacao', 'conferir', 'capacitacoes', 'trilha', 'equipe', 'calendario'];
   function abaAtual() { var h = (location.hash || '#situacao').slice(1); if (h === 'presencial') h = 'capacitacoes'; return ABAS.indexOf(h) >= 0 ? h : 'situacao'; }
   function abrir() {
     if (!sessao()) return telaLogin();
     var a = abaAtual();
     document.querySelectorAll('[data-aba]').forEach(function (x) { x.classList.toggle('ativo', x.getAttribute('data-aba') === a); });
     main.innerHTML = '<div class="carregando">Carregando…</div>';
-    ({ situacao: abaSituacao, conferir: abaConferir, capacitacoes: abaCapacitacoes, trilha: abaTrilha, equipe: abaEquipe })[a]();
+    ({ situacao: abaSituacao, conferir: abaConferir, capacitacoes: abaCapacitacoes, trilha: abaTrilha, equipe: abaEquipe, calendario: abaCalendario })[a]();
   }
   function falha(e) { if (e.message !== 'sessão') main.innerHTML = '<div class="card vazio"><h2>Não foi possível carregar</h2><p>' + esc(e.message) + '</p></div>'; }
   function treinos() {
@@ -383,6 +383,88 @@
         });
       });
     }).catch(falha);
+  }
+
+  /* ---------- Calendário da saúde: ações marcadas e sugestões ---------- */
+  var filtroC = { mes: '', mostrar: '' };
+  var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  function abaCalendario() {
+    Promise.all([
+      fetch('dados/calendario.json', { cache: 'no-store' }).then(function (r) { return r.json(); }),
+      // sem as tabelas no banco, o calendário aparece só para consulta
+      rpc('admin_calendario').catch(function (e) { if (e.message === 'sessão') throw e; return null; })
+    ]).then(function (r) { if (abaAtual() === 'calendario') desenharCalendario(r[0], r[1]); }).catch(falha);
+  }
+  function desenharCalendario(cal, banco) {
+    var feitas = {}; ((banco && banco.marcas) || []).forEach(function (m) { feitas[m.acao] = m; });
+    var temas = {}; cal.acoes.forEach(function (a) { temas[a.id] = a.tema; });
+    var sugestoes = (banco && banco.sugestoes) || [];
+    var total = cal.acoes.reduce(function (s, a) { return s + a.custo; }, cal.kit);
+
+    main.innerHTML = '<h1>Calendário da Saúde ' + esc(cal.ano) + '</h1><p class="sub">' + cal.acoes.length + ' ações para equipe (E) e usuários (U). Custo estimado no ano: R$ ' + total.toLocaleString('pt-BR') + ', com o kit básico. Os valores precisam de cotação.</p>' +
+      (banco ? '' : '<div class="card bloco aviso" role="alert">Não foi possível acessar as marcações e sugestões. Se for o primeiro uso, rode o arquivo supabase/04_calendario.sql no SQL Editor do Supabase.</div>') +
+      '<div class="card filtros">' +
+        '<label>Mês<select data-c="mes"><option value="">Todos</option>' + MESES.map(function (m, i) { var v = ('0' + (i + 1)).slice(-2); return '<option value="' + v + '"' + (filtroC.mes === v ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
+        '<label>Mostrar<select data-c="mostrar"><option value="">Todas</option><option value="pendentes"' + (filtroC.mostrar === 'pendentes' ? ' selected' : '') + '>A fazer</option><option value="feitas"' + (filtroC.mostrar === 'feitas' ? ' selected' : '') + '>Realizadas</option></select></label>' +
+      '</div>' +
+      '<p class="resumo" id="nCal" role="status"></p>' +
+      '<div class="cal-lista">' + cal.acoes.map(function (a) {
+        return '<article class="card cal-item" data-acao="' + esc(a.id) + '">' +
+          '<label class="cal-check"><input type="checkbox"' + (feitas[a.id] ? ' checked' : '') + (banco ? '' : ' disabled') + '> Realizada</label>' +
+          '<p class="cal-quando">' + esc(a.quando) + ' · ' + esc(a.publico) + ' · R$ ' + esc(a.custo) + '</p>' +
+          '<h2>' + esc(a.tema) + '</h2><p>' + esc(a.dinamica) + '</p><p class="cal-mat"><b>Materiais:</b> ' + esc(a.materiais) + '</p></article>';
+      }).join('') + '</div>' +
+      '<h2 style="margin-top:28px">Sugestões</h2>' +
+      '<form class="card bloco" id="fSug"><div class="filtros sem-borda">' +
+        '<label class="largo">Sobre qual ação?<select name="acao"><option value="">Sugestão geral</option>' + cal.acoes.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.tema) + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="cal-texto">Sua sugestão<textarea name="texto" rows="4" maxlength="1000" required placeholder="Ex.: trocar a data, outra dinâmica, parceria com um setor"></textarea></label>' +
+        '<button class="btn btn-pri" type="submit" style="width:auto"' + (banco ? '' : ' disabled') + '>Enviar sugestão</button></form>' +
+      sugestoes.map(function (s) {
+        return '<div class="card bloco cal-sug" data-sug="' + esc(s.id) + '"><p class="cal-quando">' + esc(dataBR(s.criado_em)) + ' · ' + esc(temas[s.acao] || 'Sugestão geral') + ' · ' + esc(s.autor || '') + '</p>' +
+          '<p>' + esc(s.texto) + '</p><button class="btn btn-sec" type="button">Excluir</button></div>';
+      }).join('');
+
+    function filtrar() {
+      var n = 0;
+      main.querySelectorAll('.cal-item').forEach(function (el, i) {
+        var feito = el.querySelector('input').checked;
+        el.classList.toggle('feita', feito);
+        el.hidden = (!!filtroC.mes && cal.acoes[i].data.slice(5, 7) !== filtroC.mes) ||
+          (filtroC.mostrar === 'feitas' && !feito) || (filtroC.mostrar === 'pendentes' && feito);
+        if (!el.hidden) n++;
+      });
+      document.getElementById('nCal').textContent = main.querySelectorAll('.cal-item.feita').length + ' de ' + cal.acoes.length + ' realizadas · ' + n + ' na lista';
+    }
+    filtrar();
+    main.querySelectorAll('[data-c]').forEach(function (el) {
+      el.addEventListener('change', function () { filtroC[el.getAttribute('data-c')] = el.value; filtrar(); });
+    });
+    main.querySelectorAll('.cal-item input').forEach(function (c) {
+      c.addEventListener('change', function () {
+        c.disabled = true;
+        rpc('admin_calendario_marcar', { p_acao: c.closest('.cal-item').getAttribute('data-acao'), p_feito: c.checked }).then(function () {
+          c.disabled = false; filtrar();
+        }).catch(function (e) { c.disabled = false; c.checked = !c.checked; filtrar(); toast(e.message); });
+      });
+    });
+    document.getElementById('fSug').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, bt = f.querySelector('button');
+      if (!f.texto.value.trim()) { toast('Escreva a sugestão.'); return; }
+      bt.disabled = true;
+      rpc('admin_sugestao_incluir', { p_acao: f.acao.value, p_texto: f.texto.value }).then(function () {
+        toast('Sugestão enviada.'); abaCalendario();
+      }).catch(function (err) { bt.disabled = false; toast(err.message); });
+    });
+    main.querySelectorAll('[data-sug] button').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        if (bt.getAttribute('data-confirmar') !== '1') { bt.setAttribute('data-confirmar', '1'); bt.textContent = 'Confirmar exclusão'; return; }
+        bt.disabled = true;
+        var cx = bt.closest('[data-sug]');
+        rpc('admin_sugestao_excluir', { p_id: Number(cx.getAttribute('data-sug')) }).then(function () { cx.remove(); toast('Sugestão excluída.'); })
+          .catch(function (err) { bt.disabled = false; toast(err.message); });
+      });
+    });
   }
 
   document.getElementById('sair').addEventListener('click', function () { guardar(null); telaLogin(); });
