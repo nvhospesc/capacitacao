@@ -385,9 +385,12 @@
     }).catch(falha);
   }
 
-  /* ---------- Calendário da saúde: ações marcadas e sugestões ---------- */
+  /* ---------- Calendário da saúde: ações, status, edição e sugestões ----------
+     dados/calendario.json traz o texto original; o que o NEP edita no painel fica no banco e vale por cima. */
   var filtroC = { mes: '', mostrar: '' };
   var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  var PUBLICOS = { 'E': 'Equipe', 'U': 'Usuários', 'E, U': 'Equipe e usuários' };
+  function reais(v) { v = Number(v) || 0; return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function abaCalendario() {
     Promise.all([
       fetch('dados/calendario.json', { cache: 'no-store' }).then(function (r) { return r.json(); }),
@@ -395,87 +398,111 @@
       rpc('admin_calendario').catch(function (e) { if (e.message === 'sessão') throw e; return null; })
     ]).then(function (r) { if (abaAtual() === 'calendario') desenharCalendario(r[0], r[1]); }).catch(falha);
   }
-  function desenharCalendario(cal, banco) {
-    var feitas = {}; ((banco && banco.marcas) || []).forEach(function (m) { feitas[m.acao] = m; });
-    var comItens = !!(banco && banco.itens), status = {};
+  function desenharCalendario(cal, banco, reabrir, rolagem) {
+    var atualizado = !!(banco && banco.itens && banco.acoes);
+    var feitas = {}, status = {}, editadas = {};
+    ((banco && banco.marcas) || []).forEach(function (m) { feitas[m.acao] = true; });
     ((banco && banco.itens) || []).forEach(function (i) { status[i.acao + '|' + i.item] = i.status; });
+    ((banco && banco.acoes) || []).forEach(function (a) { editadas[a.acao] = a.dados; });
+    var sugestoes = (banco && banco.sugestoes) || [];
+    var acoes = cal.acoes.map(function (a) { return Object.assign({ etapas: cal.etapas }, a, editadas[a.id], { id: a.id }); })
+      .sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });
+    var total = acoes.reduce(function (s, a) { return s + (Number(a.custo) || 0); }, cal.kit);
     function st(a, item) { return status[a.id + '|' + item] || 'A fazer'; }
-    function itensDe(a) { return a.materiais.concat(cal.etapas); }
     function andamento(a) {
-      var it = itensDe(a), n = it.filter(function (i) { return st(a, i) === 'Pronto'; }).length;
+      var it = a.materiais.concat(a.etapas), n = it.filter(function (i) { return st(a, i) === 'Pronto'; }).length;
       return n + ' de ' + it.length + ' itens prontos';
     }
-    var temas = {}; cal.acoes.forEach(function (a) { temas[a.id] = a.tema; });
-    var sugestoes = (banco && banco.sugestoes) || [];
-    var total = cal.acoes.reduce(function (s, a) { return s + a.custo; }, cal.kit);
+    function htmlSugestoes(lista) {
+      return lista.map(function (s) {
+        return '<div class="cal-sug" data-sug="' + esc(s.id) + '"><p>' + esc(s.texto) + '</p><p class="cal-quando">' + esc(dataBR(s.criado_em)) + ' · ' + esc(s.autor || '') +
+          ' · <button class="link" type="button">Excluir</button></p></div>';
+      }).join('');
+    }
+    var gerais = sugestoes.filter(function (s) { return !s.acao; });
+    var aviso = !banco ? 'Não foi possível acessar status, edições e sugestões. Se for o primeiro uso, rode o arquivo supabase/04_calendario.sql no SQL Editor do Supabase.'
+      : !atualizado ? 'Para usar o status dos itens e editar as ações, rode de novo o arquivo supabase/04_calendario.sql no SQL Editor do Supabase. Nada é apagado.' : '';
 
-    main.innerHTML = '<h1>Calendário da Saúde ' + esc(cal.ano) + '</h1><p class="sub">' + cal.acoes.length + ' ações para equipe (E) e usuários (U). Custo estimado no ano: R$ ' + total.toLocaleString('pt-BR') + ', com o kit básico. Os valores precisam de cotação.</p>' +
-      (banco && !comItens ? '<div class="card bloco aviso" role="alert">Para usar o status dos itens, rode de novo o arquivo supabase/04_calendario.sql no SQL Editor do Supabase. Nada é apagado.</div>' : '') +
-      (banco ? '' : '<div class="card bloco aviso" role="alert">Não foi possível acessar as marcações e sugestões. Se for o primeiro uso, rode o arquivo supabase/04_calendario.sql no SQL Editor do Supabase.</div>') +
+    main.innerHTML = '<h1>Calendário da Saúde ' + esc(cal.ano) + '</h1><p class="sub">' + acoes.length + ' ações para equipe (E) e usuários (U). Custo estimado no ano: ' + reais(total) + ', com o kit básico. Os valores precisam de cotação. Clique em uma ação para ver o status, editar e deixar sugestões.</p>' +
+      (aviso ? '<div class="card bloco aviso" role="alert">' + aviso + '</div>' : '') +
       '<div class="card filtros">' +
         '<label>Mês<select data-c="mes"><option value="">Todos</option>' + MESES.map(function (m, i) { var v = ('0' + (i + 1)).slice(-2); return '<option value="' + v + '"' + (filtroC.mes === v ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
         '<label>Mostrar<select data-c="mostrar"><option value="">Todas</option><option value="pendentes"' + (filtroC.mostrar === 'pendentes' ? ' selected' : '') + '>A fazer</option><option value="feitas"' + (filtroC.mostrar === 'feitas' ? ' selected' : '') + '>Realizadas</option></select></label>' +
       '</div>' +
       '<p class="resumo" id="nCal" role="status"></p>' +
-      '<div class="cal-lista">' + cal.acoes.map(function (a) {
+      '<div class="cal-lista">' + acoes.map(function (a) {
+        var n = sugestoes.filter(function (s) { return s.acao === a.id; }).length;
         return '<article class="card cal-item" data-acao="' + esc(a.id) + '">' +
           '<label class="cal-check"><input type="checkbox"' + (feitas[a.id] ? ' checked' : '') + (banco ? '' : ' disabled') + '> Realizada</label>' +
-          '<p class="cal-quando">' + esc(a.quando) + ' · ' + esc(a.publico) + ' · R$ ' + esc(a.custo) + '</p>' +
+          '<p class="cal-quando">' + esc(a.quando) + ' · ' + esc(a.publico) + ' · ' + reais(a.custo) + '</p>' +
           '<h2><button type="button" class="cal-abrir" aria-haspopup="dialog">' + esc(a.tema) + '</button></h2><p>' + esc(a.dinamica) + '</p>' +
-          '<p class="cal-mat" data-andamento>' + andamento(a) + '</p></article>';
+          '<p class="cal-mat"><span data-andamento>' + andamento(a) + '</span>' + (n ? ' · ' + n + (n > 1 ? ' sugestões' : ' sugestão') : '') + '</p></article>';
       }).join('') + '</div>' +
-      '<h2 style="margin-top:28px">Sugestões</h2>' +
-      '<form class="card bloco" id="fSug"><div class="filtros sem-borda">' +
-        '<label class="largo">Sobre qual ação?<select name="acao"><option value="">Sugestão geral</option>' + cal.acoes.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.tema) + '</option>'; }).join('') + '</select></label></div>' +
-        '<label class="cal-texto">Sua sugestão<textarea name="texto" rows="4" maxlength="1000" required placeholder="Ex.: trocar a data, outra dinâmica, parceria com um setor"></textarea></label>' +
-        '<button class="btn btn-pri" type="submit" style="width:auto"' + (banco ? '' : ' disabled') + '>Enviar sugestão</button></form>' +
-      sugestoes.map(function (s) {
-        return '<div class="card bloco cal-sug" data-sug="' + esc(s.id) + '"><p class="cal-quando">' + esc(dataBR(s.criado_em)) + ' · ' + esc(temas[s.acao] || 'Sugestão geral') + ' · ' + esc(s.autor || '') + '</p>' +
-          '<p>' + esc(s.texto) + '</p><button class="btn btn-sec" type="button">Excluir</button></div>';
-      }).join('') + '<dialog id="dlgAcao" class="cal-dlg" aria-labelledby="tAcao"></dialog>';
+      (gerais.length ? '<h2 style="margin-top:28px">Sugestões gerais</h2><div class="card bloco" id="sugGerais">' + htmlSugestoes(gerais) + '</div>' : '') +
+      '<dialog id="dlgAcao" class="cal-dlg" aria-labelledby="tAcao"></dialog>';
 
+    var dlg = document.getElementById('dlgAcao'), editando = false;
+    function cartaoDe(a) { return main.querySelector('[data-acao="' + a.id + '"]'); }
+    function recarregar(id) {
+      var y = dlg.scrollTop;
+      return rpc('admin_calendario').then(function (b) { if (abaAtual() === 'calendario') desenharCalendario(cal, b, id, y); });
+    }
     function filtrar() {
       var n = 0;
       main.querySelectorAll('.cal-item').forEach(function (el, i) {
         var feito = el.querySelector('input').checked;
         el.classList.toggle('feita', feito);
-        el.hidden = (!!filtroC.mes && cal.acoes[i].data.slice(5, 7) !== filtroC.mes) ||
+        el.hidden = (!!filtroC.mes && acoes[i].data.slice(5, 7) !== filtroC.mes) ||
           (filtroC.mostrar === 'feitas' && !feito) || (filtroC.mostrar === 'pendentes' && feito);
         if (!el.hidden) n++;
       });
-      document.getElementById('nCal').textContent = main.querySelectorAll('.cal-item.feita').length + ' de ' + cal.acoes.length + ' realizadas · ' + n + ' na lista';
+      document.getElementById('nCal').textContent = main.querySelectorAll('.cal-item.feita').length + ' de ' + acoes.length + ' realizadas · ' + n + ' na lista';
     }
-    filtrar();
-    main.querySelectorAll('[data-c]').forEach(function (el) {
-      el.addEventListener('change', function () { filtroC[el.getAttribute('data-c')] = el.value; filtrar(); });
-    });
-    function marcar(id, c) {
+    function marcar(a, c) {
+      var cartao = cartaoDe(a).querySelector('input'), feito = c.checked;
       c.disabled = true;
-      var cartao = main.querySelector('[data-acao="' + id + '"] input'), feito = c.checked;
-      return rpc('admin_calendario_marcar', { p_acao: id, p_feito: feito }).then(function () {
+      rpc('admin_calendario_marcar', { p_acao: a.id, p_feito: feito }).then(function () {
         c.disabled = false; cartao.checked = feito; filtrar();
       }).catch(function (e) { c.disabled = false; c.checked = !feito; filtrar(); toast(e.message); });
     }
-    var dlg = document.getElementById('dlgAcao');
-    function abrirAcao(a) {
-      var cartao = main.querySelector('[data-acao="' + a.id + '"]');
-      var sug = sugestoes.filter(function (x) { return x.acao === a.id; });
+    function ligarExcluirSugestao(raiz) {
+      raiz.querySelectorAll('[data-sug] button').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          if (bt.getAttribute('data-confirmar') !== '1') { bt.setAttribute('data-confirmar', '1'); bt.textContent = 'Confirmar exclusão'; return; }
+          bt.disabled = true;
+          rpc('admin_sugestao_excluir', { p_id: Number(bt.closest('[data-sug]').getAttribute('data-sug')) })
+            .then(function () { return recarregar(editando === false && dlg.open ? dlg.getAttribute('data-id') : null); })
+            .then(function () { toast('Sugestão excluída.'); })
+            .catch(function (err) { bt.disabled = false; toast(err.message); });
+        });
+      });
+    }
+
+    /* ação aberta: status e sugestões */
+    function abrirAcao(a, y) {
+      editando = false;
+      var cartao = cartaoDe(a);
       function linhas(lista) {
         return '<ul class="cal-itens">' + lista.map(function (i) {
-          return '<li><label><span>' + esc(i) + '</span><select data-item="' + esc(i) + '" data-st="' + esc(st(a, i)) + '"' + (comItens ? '' : ' disabled') + '>' +
+          return '<li><label><span>' + esc(i) + '</span><select data-item="' + esc(i) + '" data-st="' + esc(st(a, i)) + '"' + (atualizado ? '' : ' disabled') + '>' +
             ['A fazer', 'Em andamento', 'Pronto'].map(function (o) { return '<option' + (o === st(a, i) ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label></li>';
         }).join('') + '</ul>';
       }
-      dlg.innerHTML = '<div class="cal-dlg-in"><button type="button" class="fechar" data-fechar>Fechar</button>' +
-        '<p class="cal-quando">' + esc(a.quando) + ' · ' + esc({ 'E': 'Equipe', 'U': 'Usuários' }[a.publico] || 'Equipe e usuários') + ' · R$ ' + esc(a.custo) + '</p>' +
-        '<h2 id="tAcao" tabindex="-1">' + esc(a.tema) + '</h2><p>' + esc(a.dinamica) + '</p>' +
+      dlg.setAttribute('data-id', a.id);
+      dlg.innerHTML = '<div class="cal-dlg-in"><div class="cal-topo"><p class="cal-quando">' + esc(a.quando) + ' · ' + esc(PUBLICOS[a.publico] || a.publico) + ' · ' + reais(a.custo) + '</p>' +
+          '<button type="button" class="fechar" data-editar' + (atualizado ? '' : ' disabled') + '>Editar</button><button type="button" class="fechar" data-fechar>Fechar</button></div>' +
+        '<h2 id="tAcao" tabindex="-1">' + esc(a.tema) + '</h2><p class="cal-desc">' + esc(a.dinamica) + '</p>' +
         '<p class="cal-prog" role="status">' + andamento(a) + '</p>' +
-        (comItens ? '' : '<p class="aviso">O status será liberado depois de rodar o arquivo supabase/04_calendario.sql no Supabase.</p>') +
-        '<h3>Materiais</h3>' + linhas(a.materiais) + '<h3>Preparação</h3>' + linhas(cal.etapas) +
-        (sug.length ? '<h3>Sugestões</h3>' + sug.map(function (x) { return '<p class="cal-sug-txt">' + esc(x.texto) + '</p>'; }).join('') : '') +
-        '<label class="cal-check"><input type="checkbox"' + (cartao.querySelector('input').checked ? ' checked' : '') + (banco ? '' : ' disabled') + '> Ação realizada</label></div>';
+        (aviso ? '<p class="aviso">' + aviso + '</p>' : '') +
+        (a.materiais.length ? '<h3>Materiais</h3>' + linhas(a.materiais) : '') +
+        (a.etapas.length ? '<h3>Preparação</h3>' + linhas(a.etapas) : '') +
+        '<label class="cal-check"><input type="checkbox"' + (cartao.querySelector('input').checked ? ' checked' : '') + (banco ? '' : ' disabled') + '> Ação realizada</label>' +
+        '<h3>Sugestões</h3>' + htmlSugestoes(sugestoes.filter(function (s) { return s.acao === a.id; })) +
+        '<form id="fSug" class="cal-form"><label>Nova sugestão<textarea name="texto" rows="3" maxlength="1000" required placeholder="Ex.: outra dinâmica, parceria com um setor"></textarea></label>' +
+          '<button class="btn btn-pri" type="submit"' + (banco ? '' : ' disabled') + '>Enviar sugestão</button></form></div>';
       dlg.querySelector('[data-fechar]').addEventListener('click', function () { dlg.close(); });
-      dlg.querySelector('.cal-check input').addEventListener('change', function (e) { marcar(a.id, e.target); });
+      dlg.querySelector('[data-editar]').addEventListener('click', function () { editarAcao(a); });
+      dlg.querySelector('.cal-check input').addEventListener('change', function (e) { marcar(a, e.target); });
       dlg.querySelectorAll('select').forEach(function (sel) {
         sel.addEventListener('change', function () {
           var item = sel.getAttribute('data-item'), antes = st(a, item), novo = sel.value;
@@ -484,35 +511,93 @@
             status[a.id + '|' + item] = novo;
           }).catch(function (e) { sel.value = antes; toast(e.message); }).then(function () {
             sel.disabled = false; sel.setAttribute('data-st', st(a, item));
-            dlg.querySelector('.cal-prog').textContent = cartao.querySelector('[data-andamento]').textContent = andamento(a);
+            var prog = dlg.querySelector('.cal-prog'); if (prog) prog.textContent = andamento(a);
+            cartao.querySelector('[data-andamento]').textContent = andamento(a);
           });
         });
       });
-      dlg.showModal(); dlg.scrollTop = 0; document.getElementById('tAcao').focus();
-    }
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    main.querySelectorAll('.cal-item').forEach(function (el, i) {
-      el.querySelector('.cal-abrir').addEventListener('click', function () { abrirAcao(cal.acoes[i]); });
-      el.querySelector('input').addEventListener('change', function (e) { marcar(cal.acoes[i].id, e.target); });
-    });
-    document.getElementById('fSug').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var f = e.target, bt = f.querySelector('button');
-      if (!f.texto.value.trim()) { toast('Escreva a sugestão.'); return; }
-      bt.disabled = true;
-      rpc('admin_sugestao_incluir', { p_acao: f.acao.value, p_texto: f.texto.value }).then(function () {
-        toast('Sugestão enviada.'); abaCalendario();
-      }).catch(function (err) { bt.disabled = false; toast(err.message); });
-    });
-    main.querySelectorAll('[data-sug] button').forEach(function (bt) {
-      bt.addEventListener('click', function () {
-        if (bt.getAttribute('data-confirmar') !== '1') { bt.setAttribute('data-confirmar', '1'); bt.textContent = 'Confirmar exclusão'; return; }
+      ligarExcluirSugestao(dlg);
+      document.getElementById('fSug').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = e.target, bt = f.querySelector('button');
+        if (!f.texto.value.trim()) { toast('Escreva a sugestão.'); return; }
         bt.disabled = true;
-        var cx = bt.closest('[data-sug]');
-        rpc('admin_sugestao_excluir', { p_id: Number(cx.getAttribute('data-sug')) }).then(function () { cx.remove(); toast('Sugestão excluída.'); })
+        rpc('admin_sugestao_incluir', { p_acao: a.id, p_texto: f.texto.value }).then(function () { return recarregar(a.id); })
+          .then(function () { toast('Sugestão enviada.'); })
           .catch(function (err) { bt.disabled = false; toast(err.message); });
       });
+      if (!dlg.open) dlg.showModal();
+      document.getElementById('tAcao').focus({ preventScroll: true }); dlg.scrollTop = y || 0;
+    }
+
+    /* edição de todos os campos da ação */
+    function editarAcao(a) {
+      editando = true;
+      function linha(v) {
+        return '<div class="cal-linha"><input data-de="' + esc(v) + '" value="' + esc(v) + '" maxlength="200" aria-label="Item"><button type="button" class="fechar" data-tirar>Remover</button></div>';
+      }
+      function grupo(nome, titulo, lista) {
+        return '<fieldset class="cal-grupo" data-grupo-item="' + nome + '"><legend>' + titulo + '</legend><div>' + lista.map(linha).join('') + '</div><button type="button" class="link" data-mais>+ Adicionar item</button></fieldset>';
+      }
+      dlg.innerHTML = '<form id="fAcao" class="cal-dlg-in cal-form"><h2 id="tAcao">Editar ação</h2>' +
+        '<label>Título<input name="tema" required maxlength="120" value="' + esc(a.tema) + '"></label>' +
+        '<div class="cal-dupla"><label>Data<input type="date" name="data" required value="' + esc(a.data) + '"></label>' +
+          '<label>Como a data aparece<input name="quando" required maxlength="80" value="' + esc(a.quando) + '"></label></div>' +
+        '<div class="cal-dupla"><label>Público<select name="publico">' + Object.keys(PUBLICOS).map(function (k) { return '<option value="' + k + '"' + (k === a.publico ? ' selected' : '') + '>' + PUBLICOS[k] + '</option>'; }).join('') + '</select></label>' +
+          '<label>Custo estimado (R$)<input type="number" name="custo" min="0" step="0.01" required value="' + esc(a.custo) + '"></label></div>' +
+        '<label>Descrição da dinâmica<textarea name="dinamica" rows="4" maxlength="2000" required>' + esc(a.dinamica) + '</textarea></label>' +
+        grupo('materiais', 'Materiais', a.materiais) + grupo('etapas', 'Preparação', a.etapas) +
+        '<p class="erro-form" role="alert" hidden></p>' +
+        '<div class="cal-botoes"><button class="btn btn-pri" type="submit">Salvar</button><button class="btn btn-sec" type="button" data-cancelar>Cancelar</button></div></form>';
+      var f = document.getElementById('fAcao');
+      dlg.scrollTop = 0; f.elements.tema.focus({ preventScroll: true });
+      f.elements.data.addEventListener('change', function () {
+        var p = f.elements.data.value.split('-'); if (p.length !== 3) return;
+        var dia = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(+p[0], p[1] - 1, +p[2]).getDay()];
+        f.elements.quando.value = p[2] + '/' + p[1] + ', ' + dia;
+      });
+      f.addEventListener('click', function (e) {
+        if (e.target.hasAttribute('data-tirar')) e.target.closest('.cal-linha').remove();
+        if (e.target.hasAttribute('data-mais')) {
+          var cx = e.target.previousElementSibling; cx.insertAdjacentHTML('beforeend', linha('')); cx.lastElementChild.querySelector('input').focus();
+        }
+        if (e.target.hasAttribute('data-cancelar')) abrirAcao(a);
+      });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var itens = [], vistos = {}, repetido = '';
+        function ler(nome) {
+          return [].map.call(f.querySelectorAll('[data-grupo-item="' + nome + '"] input'), function (i) {
+            var v = i.value.trim(); if (!v) return '';
+            if (vistos['=' + v]) repetido = v; vistos['=' + v] = true;
+            itens.push({ item: v, de: i.getAttribute('data-de') }); return v;
+          }).filter(Boolean);
+        }
+        var dados = { tema: f.elements.tema.value.trim(), data: f.elements.data.value, quando: f.elements.quando.value.trim(), publico: f.elements.publico.value,
+          custo: Number(f.elements.custo.value), dinamica: f.elements.dinamica.value.trim(), materiais: ler('materiais'), etapas: ler('etapas') };
+        var erro = f.querySelector('.erro-form'), bt = f.querySelector('[type=submit]');
+        function mostrar(t) { erro.textContent = t; erro.hidden = false; erro.scrollIntoView({ block: 'nearest' }); }
+        if (!dados.tema || !dados.quando || !dados.dinamica) return mostrar('Preencha título, data e descrição.');
+        if (repetido) return mostrar('O item "' + repetido + '" está repetido. Deixe só um.');
+        bt.disabled = true; erro.hidden = true;
+        rpc('admin_calendario_editar', { p_acao: a.id, p_dados: dados, p_itens: itens }).then(function () { dlg.scrollTop = 0; return recarregar(a.id); })
+          .then(function () { toast('Ação atualizada.'); })
+          .catch(function (err) { bt.disabled = false; mostrar(err.message); });
+      });
+    }
+
+    dlg.addEventListener('click', function (e) { if (e.target === dlg && !editando) dlg.close(); });
+    dlg.addEventListener('cancel', function (e) { if (editando) e.preventDefault(); }); // Esc não descarta a edição
+    main.querySelectorAll('[data-c]').forEach(function (el) {
+      el.addEventListener('change', function () { filtroC[el.getAttribute('data-c')] = el.value; filtrar(); });
     });
+    main.querySelectorAll('.cal-item').forEach(function (el, i) {
+      el.querySelector('.cal-abrir').addEventListener('click', function () { abrirAcao(acoes[i]); });
+      el.querySelector('input').addEventListener('change', function (e) { marcar(acoes[i], e.target); });
+    });
+    if (gerais.length) ligarExcluirSugestao(document.getElementById('sugGerais'));
+    filtrar();
+    if (reabrir) { var alvo = acoes.filter(function (a) { return a.id === reabrir; })[0]; if (alvo) abrirAcao(alvo, rolagem); }
   }
 
   document.getElementById('sair').addEventListener('click', function () { guardar(null); telaLogin(); });

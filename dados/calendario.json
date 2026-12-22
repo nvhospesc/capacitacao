@@ -133,6 +133,21 @@
    "custo": 130
   },
   {
+   "id": "dia-enfermeiro",
+   "data": "2027-05-12",
+   "quando": "12/05, qua",
+   "tema": "Dia do Enfermeiro: abertura da Semana da Enfermagem",
+   "publico": "E",
+   "dinamica": "Linha do tempo da enfermagem: cada enfermeiro prega uma foto ou frase sobre um momento marcante da profissão; no fim, a equipe abre a caixa do correio do reconhecimento",
+   "materiais": [
+    "Papel pardo",
+    "Fotos ou frases impressas",
+    "Canetas e fita",
+    "Cartaz de abertura"
+   ],
+   "custo": 40
+  },
+  {
    "id": "enfermagem",
    "data": "2027-05-12",
    "quando": "12/05 a 20/05",
@@ -158,6 +173,21 @@
     "Placas de precaução impressas"
    ],
    "custo": 25
+  },
+  {
+   "id": "dia-tecnico",
+   "data": "2027-05-20",
+   "quando": "20/05, qui",
+   "tema": "Dia do Técnico e do Auxiliar de Enfermagem: encerramento da Semana",
+   "publico": "E",
+   "dinamica": "Mãos que cuidam: cada técnico e auxiliar contorna a mão no mural e escreve o nome; depois, entrega dos recados do correio do reconhecimento e dos certificados",
+   "materiais": [
+    "Mural de papel pardo",
+    "Canetas coloridas",
+    "Certificados impressos",
+    "Recados do correio do reconhecimento"
+   ],
+   "custo": 40
   },
   {
    "id": "tabaco",

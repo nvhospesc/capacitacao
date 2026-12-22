@@ -383,11 +383,8 @@ fieldset[hidden]{display:none}
 .cal-check input{width:22px;height:22px}
 .cal-quando{color:var(--txt-3);font-size:.82rem;font-weight:700}
 .cal-mat{color:var(--txt-2);font-size:.88rem}
-.cal-texto{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.85rem;margin-bottom:12px}
-.cal-texto textarea{font:inherit;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;background:var(--sup);color:var(--txt);resize:vertical}
-.cal-sug{margin-top:12px}
-.cal-sug p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
-.cal-sug .btn{width:auto;padding:6px 10px}
+.cal-sug{padding:10px 0;border-bottom:1px solid var(--borda)}
+.cal-sug p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 /* no celular o painel não tem barra inferior: as abas rolam na segunda linha do topo */
 @media (max-width:760px){
   .painel-nep .topo-in{flex-wrap:wrap;height:auto}
@@ -404,10 +401,14 @@ fieldset[hidden]{display:none}
 .cal-item:has(.cal-abrir:focus-visible){outline:3px solid var(--azul);outline-offset:2px}
 .cal-item .cal-check{position:relative;z-index:1;align-self:flex-start}
 .cal-dlg-in{padding:20px}
-.cal-dlg h2{margin:4px 0 8px;padding-right:70px;outline:none}
+.cal-dlg h2{margin:4px 0 8px;outline:none}
+.cal-topo{display:flex;align-items:center;gap:8px}
+.cal-topo .cal-quando{flex:1}
+.cal-desc{white-space:pre-wrap}
 .cal-dlg h3{margin:18px 0 4px}
 .cal-dlg p{margin:0}
-.cal-dlg .fechar{float:right;padding:8px 12px;font-size:.85rem}
+.cal-dlg .fechar{padding:8px 12px;font-size:.85rem;color:var(--txt-2);flex:none}
+.cal-dlg .fechar:disabled{opacity:.5}
 .cal-dlg .cal-prog{margin-top:10px;font-weight:800;color:var(--azul-esc)}
 .cal-itens{list-style:none;margin:0;padding:0}
 .cal-itens li{border-bottom:1px solid var(--borda)}
@@ -415,5 +416,16 @@ fieldset[hidden]{display:none}
 .cal-itens select{flex:none;width:150px;font:inherit;font-weight:700;font-size:.88rem;padding:8px 10px;border:1px solid var(--borda);border-radius:10px;background:var(--sup);color:var(--txt)}
 .cal-itens select[data-st="Em andamento"]{border-color:var(--azul);background:var(--azul-claro)}
 .cal-itens select[data-st="Pronto"]{border-color:var(--verde);background:var(--verde-claro)}
-.cal-dlg .cal-sug-txt{padding:8px 0;border-bottom:1px solid var(--borda);white-space:pre-wrap;overflow-wrap:anywhere}
 .cal-dlg .cal-check{margin-top:14px}
+.cal-form{display:flex;flex-direction:column;gap:12px}
+#fSug{margin-top:10px}
+.cal-form label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.85rem}
+.cal-form input,.cal-form select,.cal-form textarea{font:inherit;font-size:1rem;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;background:var(--sup);color:var(--txt)}
+.cal-form textarea{resize:vertical}
+.cal-form .btn{width:auto;align-self:flex-start}
+.cal-dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+@media (max-width:420px){.cal-dupla{grid-template-columns:1fr}}
+.cal-grupo{border:1px solid var(--borda);border-radius:12px;padding:12px;margin:0;min-width:0}
+.cal-grupo legend{font-weight:800;padding:0 6px}
+.cal-linha{display:flex;gap:8px;margin-bottom:8px}
+.cal-botoes{display:flex;gap:10px}
