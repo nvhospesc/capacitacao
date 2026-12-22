@@ -16,7 +16,7 @@
   function dataBR(d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function toast(t) {
     var el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t;
-    document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2600);
+    (document.querySelector('dialog[open]') || document.body).appendChild(el); setTimeout(function () { el.remove(); }, 2600);
   }
 
   /* ---------- sessão (login do Supabase) ---------- */
@@ -397,11 +397,20 @@
   }
   function desenharCalendario(cal, banco) {
     var feitas = {}; ((banco && banco.marcas) || []).forEach(function (m) { feitas[m.acao] = m; });
+    var comItens = !!(banco && banco.itens), status = {};
+    ((banco && banco.itens) || []).forEach(function (i) { status[i.acao + '|' + i.item] = i.status; });
+    function st(a, item) { return status[a.id + '|' + item] || 'A fazer'; }
+    function itensDe(a) { return a.materiais.concat(cal.etapas); }
+    function andamento(a) {
+      var it = itensDe(a), n = it.filter(function (i) { return st(a, i) === 'Pronto'; }).length;
+      return n + ' de ' + it.length + ' itens prontos';
+    }
     var temas = {}; cal.acoes.forEach(function (a) { temas[a.id] = a.tema; });
     var sugestoes = (banco && banco.sugestoes) || [];
     var total = cal.acoes.reduce(function (s, a) { return s + a.custo; }, cal.kit);
 
     main.innerHTML = '<h1>Calendário da Saúde ' + esc(cal.ano) + '</h1><p class="sub">' + cal.acoes.length + ' ações para equipe (E) e usuários (U). Custo estimado no ano: R$ ' + total.toLocaleString('pt-BR') + ', com o kit básico. Os valores precisam de cotação.</p>' +
+      (banco && !comItens ? '<div class="card bloco aviso" role="alert">Para usar o status dos itens, rode de novo o arquivo supabase/04_calendario.sql no SQL Editor do Supabase. Nada é apagado.</div>' : '') +
       (banco ? '' : '<div class="card bloco aviso" role="alert">Não foi possível acessar as marcações e sugestões. Se for o primeiro uso, rode o arquivo supabase/04_calendario.sql no SQL Editor do Supabase.</div>') +
       '<div class="card filtros">' +
         '<label>Mês<select data-c="mes"><option value="">Todos</option>' + MESES.map(function (m, i) { var v = ('0' + (i + 1)).slice(-2); return '<option value="' + v + '"' + (filtroC.mes === v ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
@@ -412,7 +421,8 @@
         return '<article class="card cal-item" data-acao="' + esc(a.id) + '">' +
           '<label class="cal-check"><input type="checkbox"' + (feitas[a.id] ? ' checked' : '') + (banco ? '' : ' disabled') + '> Realizada</label>' +
           '<p class="cal-quando">' + esc(a.quando) + ' · ' + esc(a.publico) + ' · R$ ' + esc(a.custo) + '</p>' +
-          '<h2>' + esc(a.tema) + '</h2><p>' + esc(a.dinamica) + '</p><p class="cal-mat"><b>Materiais:</b> ' + esc(a.materiais) + '</p></article>';
+          '<h2><button type="button" class="cal-abrir" aria-haspopup="dialog">' + esc(a.tema) + '</button></h2><p>' + esc(a.dinamica) + '</p>' +
+          '<p class="cal-mat" data-andamento>' + andamento(a) + '</p></article>';
       }).join('') + '</div>' +
       '<h2 style="margin-top:28px">Sugestões</h2>' +
       '<form class="card bloco" id="fSug"><div class="filtros sem-borda">' +
@@ -422,7 +432,7 @@
       sugestoes.map(function (s) {
         return '<div class="card bloco cal-sug" data-sug="' + esc(s.id) + '"><p class="cal-quando">' + esc(dataBR(s.criado_em)) + ' · ' + esc(temas[s.acao] || 'Sugestão geral') + ' · ' + esc(s.autor || '') + '</p>' +
           '<p>' + esc(s.texto) + '</p><button class="btn btn-sec" type="button">Excluir</button></div>';
-      }).join('');
+      }).join('') + '<dialog id="dlgAcao" class="cal-dlg" aria-labelledby="tAcao"></dialog>';
 
     function filtrar() {
       var n = 0;
@@ -439,13 +449,51 @@
     main.querySelectorAll('[data-c]').forEach(function (el) {
       el.addEventListener('change', function () { filtroC[el.getAttribute('data-c')] = el.value; filtrar(); });
     });
-    main.querySelectorAll('.cal-item input').forEach(function (c) {
-      c.addEventListener('change', function () {
-        c.disabled = true;
-        rpc('admin_calendario_marcar', { p_acao: c.closest('.cal-item').getAttribute('data-acao'), p_feito: c.checked }).then(function () {
-          c.disabled = false; filtrar();
-        }).catch(function (e) { c.disabled = false; c.checked = !c.checked; filtrar(); toast(e.message); });
+    function marcar(id, c) {
+      c.disabled = true;
+      var cartao = main.querySelector('[data-acao="' + id + '"] input'), feito = c.checked;
+      return rpc('admin_calendario_marcar', { p_acao: id, p_feito: feito }).then(function () {
+        c.disabled = false; cartao.checked = feito; filtrar();
+      }).catch(function (e) { c.disabled = false; c.checked = !feito; filtrar(); toast(e.message); });
+    }
+    var dlg = document.getElementById('dlgAcao');
+    function abrirAcao(a) {
+      var cartao = main.querySelector('[data-acao="' + a.id + '"]');
+      var sug = sugestoes.filter(function (x) { return x.acao === a.id; });
+      function linhas(lista) {
+        return '<ul class="cal-itens">' + lista.map(function (i) {
+          return '<li><label><span>' + esc(i) + '</span><select data-item="' + esc(i) + '" data-st="' + esc(st(a, i)) + '"' + (comItens ? '' : ' disabled') + '>' +
+            ['A fazer', 'Em andamento', 'Pronto'].map(function (o) { return '<option' + (o === st(a, i) ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label></li>';
+        }).join('') + '</ul>';
+      }
+      dlg.innerHTML = '<div class="cal-dlg-in"><button type="button" class="fechar" data-fechar>Fechar</button>' +
+        '<p class="cal-quando">' + esc(a.quando) + ' · ' + esc({ 'E': 'Equipe', 'U': 'Usuários' }[a.publico] || 'Equipe e usuários') + ' · R$ ' + esc(a.custo) + '</p>' +
+        '<h2 id="tAcao" tabindex="-1">' + esc(a.tema) + '</h2><p>' + esc(a.dinamica) + '</p>' +
+        '<p class="cal-prog" role="status">' + andamento(a) + '</p>' +
+        (comItens ? '' : '<p class="aviso">O status será liberado depois de rodar o arquivo supabase/04_calendario.sql no Supabase.</p>') +
+        '<h3>Materiais</h3>' + linhas(a.materiais) + '<h3>Preparação</h3>' + linhas(cal.etapas) +
+        (sug.length ? '<h3>Sugestões</h3>' + sug.map(function (x) { return '<p class="cal-sug-txt">' + esc(x.texto) + '</p>'; }).join('') : '') +
+        '<label class="cal-check"><input type="checkbox"' + (cartao.querySelector('input').checked ? ' checked' : '') + (banco ? '' : ' disabled') + '> Ação realizada</label></div>';
+      dlg.querySelector('[data-fechar]').addEventListener('click', function () { dlg.close(); });
+      dlg.querySelector('.cal-check input').addEventListener('change', function (e) { marcar(a.id, e.target); });
+      dlg.querySelectorAll('select').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          var item = sel.getAttribute('data-item'), antes = st(a, item), novo = sel.value;
+          sel.disabled = true;
+          rpc('admin_calendario_item', { p_acao: a.id, p_item: item, p_status: novo }).then(function () {
+            status[a.id + '|' + item] = novo;
+          }).catch(function (e) { sel.value = antes; toast(e.message); }).then(function () {
+            sel.disabled = false; sel.setAttribute('data-st', st(a, item));
+            dlg.querySelector('.cal-prog').textContent = cartao.querySelector('[data-andamento]').textContent = andamento(a);
+          });
+        });
       });
+      dlg.showModal(); dlg.scrollTop = 0; document.getElementById('tAcao').focus();
+    }
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    main.querySelectorAll('.cal-item').forEach(function (el, i) {
+      el.querySelector('.cal-abrir').addEventListener('click', function () { abrirAcao(cal.acoes[i]); });
+      el.querySelector('input').addEventListener('change', function (e) { marcar(cal.acoes[i].id, e.target); });
     });
     document.getElementById('fSug').addEventListener('submit', function (e) {
       e.preventDefault();

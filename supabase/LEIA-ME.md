@@ -37,4 +37,4 @@ Sem o arquivo 03, a avaliação pede COREN e nome completo na hora: O banco proc
 
 ## Calendário da saúde no painel
 
-Rode o arquivo `04_calendario.sql` no SQL Editor do Supabase. Ele cria o registro das ações realizadas e das sugestões (só o NEP acessa). O conteúdo do calendário fica em `dados/calendario.json`.
+Rode o arquivo `04_calendario.sql` no SQL Editor do Supabase. Ele cria o registro das ações realizadas, do status de cada material e etapa e das sugestões (só o NEP acessa). O conteúdo do calendário fica em `dados/calendario.json`. Se você já rodou uma versão anterior deste arquivo, rode de novo: nada é apagado.

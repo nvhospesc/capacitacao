@@ -395,3 +395,25 @@ fieldset[hidden]{display:none}
   .painel-nep .menu a{white-space:nowrap}
   .painel-nep .sair{margin-left:auto}
 }
+/* ação aberta: status de cada material e etapa */
+.cal-item{position:relative;transition:border-color .15s}
+.cal-item:hover{border-color:var(--azul)}
+.cal-abrir{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cal-abrir::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.cal-abrir:focus-visible{outline:none}
+.cal-item:has(.cal-abrir:focus-visible){outline:3px solid var(--azul);outline-offset:2px}
+.cal-item .cal-check{position:relative;z-index:1;align-self:flex-start}
+.cal-dlg-in{padding:20px}
+.cal-dlg h2{margin:4px 0 8px;padding-right:70px;outline:none}
+.cal-dlg h3{margin:18px 0 4px}
+.cal-dlg p{margin:0}
+.cal-dlg .fechar{float:right;padding:8px 12px;font-size:.85rem}
+.cal-dlg .cal-prog{margin-top:10px;font-weight:800;color:var(--azul-esc)}
+.cal-itens{list-style:none;margin:0;padding:0}
+.cal-itens li{border-bottom:1px solid var(--borda)}
+.cal-itens label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.cal-itens select{flex:none;width:150px;font:inherit;font-weight:700;font-size:.88rem;padding:8px 10px;border:1px solid var(--borda);border-radius:10px;background:var(--sup);color:var(--txt)}
+.cal-itens select[data-st="Em andamento"]{border-color:var(--azul);background:var(--azul-claro)}
+.cal-itens select[data-st="Pronto"]{border-color:var(--verde);background:var(--verde-claro)}
+.cal-dlg .cal-sug-txt{padding:8px 0;border-bottom:1px solid var(--borda);white-space:pre-wrap;overflow-wrap:anywhere}
+.cal-dlg .cal-check{margin-top:14px}

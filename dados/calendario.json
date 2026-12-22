@@ -1,6 +1,12 @@
 {
  "ano": 2027,
  "kit": 205,
+ "etapas": [
+  "Responsável definido",
+  "Data e local combinados com o setor",
+  "Compra ou pedido autorizado",
+  "Divulgação feita"
+ ],
  "acoes": [
   {
    "id": "jan-branco",
@@ -9,7 +15,11 @@
    "tema": "Janeiro Branco, saúde mental",
    "publico": "E, U",
    "dinamica": "Árvore dos sentimentos: cada um cola uma folha com o que ajuda a cuidar da mente",
-   "materiais": "Papel pardo, post-its em formato de folha, canetas",
+   "materiais": [
+    "Papel pardo",
+    "Post-its em formato de folha",
+    "Canetas"
+   ],
    "custo": 30
   },
   {
@@ -19,7 +29,10 @@
    "tema": "Hanseníase",
    "publico": "U",
    "dinamica": "Mitos e verdades na sala de espera, com sinais de alerta",
-   "materiais": "50 folhetos, 2 placas (verdade e mito)",
+   "materiais": [
+    "50 folhetos",
+    "2 placas (verdade e mito)"
+   ],
    "custo": 25
   },
   {
@@ -29,7 +42,10 @@
    "tema": "Dia Mundial do Câncer",
    "publico": "E, U",
    "dinamica": "Semáforo dos hábitos: classificar cartões em protege, atenção e risco",
-   "materiais": "Cartões impressos, 3 círculos coloridos",
+   "materiais": [
+    "Cartões impressos",
+    "3 círculos coloridos"
+   ],
    "custo": 20
   },
   {
@@ -39,7 +55,11 @@
    "tema": "Dia Mundial do Rim",
    "publico": "E, U",
    "dinamica": "Desafio da água e aferição de pressão",
-   "materiais": "Garrafas e copos, cartaz, aparelho de pressão do setor",
+   "materiais": [
+    "Garrafas e copos",
+    "Cartaz",
+    "Aparelho de pressão do setor"
+   ],
    "custo": 20
   },
   {
@@ -49,7 +69,10 @@
    "tema": "Dia Mundial da Tuberculose",
    "publico": "U",
    "dinamica": "Quiz relâmpago sobre tosse por 3 semanas ou mais",
-   "materiais": "Perguntas impressas, folhetos",
+   "materiais": [
+    "Perguntas impressas",
+    "Folhetos"
+   ],
    "custo": 20
   },
   {
@@ -59,7 +82,12 @@
    "tema": "Abril pela Segurança do Paciente",
    "publico": "E",
    "dinamica": "Caça ao erro: leito montado com falhas para a equipe achar em 5 min",
-   "materiais": "Leito ou maca, identificação fictícia, frascos vazios, ficha de respostas",
+   "materiais": [
+    "Leito ou maca",
+    "Identificação fictícia",
+    "Frascos vazios",
+    "Ficha de respostas"
+   ],
    "custo": 30
   },
   {
@@ -69,7 +97,11 @@
    "tema": "Dia Mundial da Saúde",
    "publico": "E, U",
    "dinamica": "Circuito do autocuidado: pressão, alongamento e orientação",
-   "materiais": "Aparelho de pressão, folhetos, fita para o circuito",
+   "materiais": [
+    "Aparelho de pressão",
+    "Folhetos",
+    "Fita para o circuito"
+   ],
    "custo": 25
   },
   {
@@ -79,7 +111,11 @@
    "tema": "Hipertensão",
    "publico": "U",
    "dinamica": "Sal escondido: mostrar o sal de alimentos comuns em saquinhos",
-   "materiais": "Embalagens vazias, saquinhos, sal",
+   "materiais": [
+    "Embalagens vazias",
+    "Saquinhos",
+    "Sal"
+   ],
    "custo": 15
   },
   {
@@ -89,7 +125,11 @@
    "tema": "Higiene das mãos",
    "publico": "E, U",
    "dinamica": "Mão que brilha: passar gel fluorescente, lavar e conferir na luz negra",
-   "materiais": "2 lanternas UV, gel fluorescente, caixa escura de papelão",
+   "materiais": [
+    "2 lanternas UV",
+    "Gel fluorescente",
+    "Caixa escura de papelão"
+   ],
    "custo": 130
   },
   {
@@ -99,7 +139,11 @@
    "tema": "Semana da Enfermagem",
    "publico": "E",
    "dinamica": "Correio do reconhecimento e café coletivo",
-   "materiais": "Caixa, cartões, lanche simples",
+   "materiais": [
+    "Caixa",
+    "Cartões",
+    "Lanche simples"
+   ],
    "custo": 150
   },
   {
@@ -109,7 +153,10 @@
    "tema": "Controle de infecção hospitalar",
    "publico": "E",
    "dinamica": "Passa ou repassa sobre precauções, com a CCIH",
-   "materiais": "Cartões de perguntas, placas de precaução impressas",
+   "materiais": [
+    "Cartões de perguntas",
+    "Placas de precaução impressas"
+   ],
    "custo": 25
   },
   {
@@ -119,7 +166,10 @@
    "tema": "Dia sem Tabaco",
    "publico": "U",
    "dinamica": "Troque o cigarro por uma fruta, com conversa breve",
-   "materiais": "Frutas, folhetos",
+   "materiais": [
+    "Frutas",
+    "Folhetos"
+   ],
    "custo": 60
   },
   {
@@ -129,7 +179,10 @@
    "tema": "Doador de sangue",
    "publico": "E, U",
    "dinamica": "Mural \"Eu doo\" e convite para doação no hemocentro",
-   "materiais": "Cartolina, corações de papel",
+   "materiais": [
+    "Cartolina",
+    "Corações de papel"
+   ],
    "custo": 20
   },
   {
@@ -139,7 +192,11 @@
    "tema": "Prevenção de quedas",
    "publico": "E, U",
    "dinamica": "Circuito do risco em clima junino: achar o que faz cair",
-   "materiais": "Fita crepe, tapete, fios e chinelo como obstáculos",
+   "materiais": [
+    "Fita crepe",
+    "Tapete",
+    "Fios e chinelo como obstáculos"
+   ],
    "custo": 20
   },
   {
@@ -149,7 +206,10 @@
    "tema": "Prevenção de acidentes de trabalho",
    "publico": "E",
    "dinamica": "Descarte certo: separar cartões de resíduos nos recipientes corretos",
-   "materiais": "Cartões impressos, caixas rotuladas",
+   "materiais": [
+    "Cartões impressos",
+    "Caixas rotuladas"
+   ],
    "custo": 20
   },
   {
@@ -159,7 +219,10 @@
    "tema": "Hepatites virais",
    "publico": "E, U",
    "dinamica": "Confira seu cartão: situação vacinal e quiz; testagem só se a Epidemiologia organizar",
-   "materiais": "Folhetos, perguntas impressas",
+   "materiais": [
+    "Folhetos",
+    "Perguntas impressas"
+   ],
    "custo": 20
   },
   {
@@ -169,7 +232,10 @@
    "tema": "Agosto Dourado, amamentação",
    "publico": "E, U",
    "dinamica": "Roda de conversa com acompanhantes sobre apoio a quem amamenta",
-   "materiais": "Laços dourados, folhetos",
+   "materiais": [
+    "Laços dourados",
+    "Folhetos"
+   ],
    "custo": 40
   },
   {
@@ -179,7 +245,10 @@
    "tema": "Saúde e farmácia",
    "publico": "E",
    "dinamica": "Parecido não é igual: separar medicamentos de nome ou embalagem semelhante",
-   "materiais": "Caixas vazias, etiquetas de alerta",
+   "materiais": [
+    "Caixas vazias",
+    "Etiquetas de alerta"
+   ],
    "custo": 10
   },
   {
@@ -189,7 +258,11 @@
    "tema": "Setembro Amarelo",
    "publico": "E",
    "dinamica": "Mural do cuidado e roda de escuta conduzida pela Psicologia",
-   "materiais": "Cartolina, fitas amarelas, contato do CVV (188)",
+   "materiais": [
+    "Cartolina",
+    "Fitas amarelas",
+    "Contato do CVV (188)"
+   ],
    "custo": 40
   },
   {
@@ -199,7 +272,10 @@
    "tema": "Dia Mundial da Sepse",
    "publico": "E",
    "dinamica": "Contra o relógio: casos curtos para reconhecer sinais e acionar a equipe",
-   "materiais": "Fichas de caso, cronômetro do celular",
+   "materiais": [
+    "Fichas de caso",
+    "Cronômetro do celular"
+   ],
    "custo": 20
   },
   {
@@ -209,7 +285,12 @@
    "tema": "Dia Mundial da Segurança do Paciente",
    "publico": "E",
    "dinamica": "Gincana das 6 metas, uma estação por meta, com pontuação por setor",
-   "materiais": "Banners A3, fichas, material das estações, brindes",
+   "materiais": [
+    "Banners A3",
+    "Fichas",
+    "Material das estações",
+    "Brindes"
+   ],
    "custo": 150
   },
   {
@@ -219,7 +300,10 @@
    "tema": "Doação de órgãos",
    "publico": "E, U",
    "dinamica": "Mitos e verdades e incentivo a conversar com a família",
-   "materiais": "Placas, folhetos",
+   "materiais": [
+    "Placas",
+    "Folhetos"
+   ],
    "custo": 15
   },
   {
@@ -229,7 +313,11 @@
    "tema": "Outubro Rosa",
    "publico": "E, U",
    "dinamica": "Café rosa com conversa sobre rastreamento do câncer de mama",
-   "materiais": "Laços, folhetos, lanche simples",
+   "materiais": [
+    "Laços",
+    "Folhetos",
+    "Lanche simples"
+   ],
    "custo": 100
   },
   {
@@ -239,7 +327,10 @@
    "tema": "Saúde mental",
    "publico": "E",
    "dinamica": "Pausa de 10 minutos: respiração e alongamento por setor",
-   "materiais": "Caixa de som ou celular, cartaz",
+   "materiais": [
+    "Caixa de som ou celular",
+    "Cartaz"
+   ],
    "custo": 30
   },
   {
@@ -249,7 +340,10 @@
    "tema": "Lavar as mãos",
    "publico": "U",
    "dinamica": "Repetir a mão que brilha com acompanhantes",
-   "materiais": "Kit UV de maio, reposição de gel",
+   "materiais": [
+    "Kit UV de maio",
+    "Reposição de gel"
+   ],
    "custo": 10
   },
   {
@@ -259,7 +353,10 @@
    "tema": "AVC",
    "publico": "E, U",
    "dinamica": "SAMU na prática: sorriso, abraço, música e urgência, em encenação curta",
-   "materiais": "Cartazes, fichas",
+   "materiais": [
+    "Cartazes",
+    "Fichas"
+   ],
    "custo": 20
   },
   {
@@ -269,7 +366,10 @@
    "tema": "Novembro Azul",
    "publico": "E, U",
    "dinamica": "Roda de conversa para homens, com aferição de pressão",
-   "materiais": "Laços azuis, folhetos",
+   "materiais": [
+    "Laços azuis",
+    "Folhetos"
+   ],
    "custo": 50
   },
   {
@@ -279,7 +379,11 @@
    "tema": "Diabetes",
    "publico": "U",
    "dinamica": "Quanto açúcar tem: associar bebidas a saquinhos de açúcar",
-   "materiais": "Embalagens vazias, açúcar, saquinhos",
+   "materiais": [
+    "Embalagens vazias",
+    "Açúcar",
+    "Saquinhos"
+   ],
    "custo": 20
   },
   {
@@ -289,7 +393,11 @@
    "tema": "Prevenção de lesão por pressão",
    "publico": "E, U",
    "dinamica": "Relógio de decúbito: simular o reposicionamento e achar pontos de pressão",
-   "materiais": "Relógio de EVA, travesseiros, adesivos vermelhos",
+   "materiais": [
+    "Relógio de EVA",
+    "Travesseiros",
+    "Adesivos vermelhos"
+   ],
    "custo": 30
   },
   {
@@ -299,7 +407,9 @@
    "tema": "Resistência aos antimicrobianos",
    "publico": "E",
    "dinamica": "Quiz por turno sobre uso racional, com CCIH e Farmácia",
-   "materiais": "Perguntas impressas",
+   "materiais": [
+    "Perguntas impressas"
+   ],
    "custo": 20
   },
   {
@@ -309,7 +419,11 @@
    "tema": "Luta contra a Aids",
    "publico": "E, U",
    "dinamica": "Mural do laço vermelho com perguntas anônimas respondidas pela equipe",
-   "materiais": "Caixa, papel, laços",
+   "materiais": [
+    "Caixa",
+    "Papel",
+    "Laços"
+   ],
    "custo": 30
   },
   {
@@ -319,7 +433,10 @@
    "tema": "Retrospectiva do ano",
    "publico": "E",
    "dinamica": "Reconhecimento dos setores que mais participaram",
-   "materiais": "Certificados, brindes simples",
+   "materiais": [
+    "Certificados",
+    "Brindes simples"
+   ],
    "custo": 80
   }
  ]
